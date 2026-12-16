@@ -1,0 +1,38 @@
+{
+  "name": "mmdup",
+  "version": "0.4.8",
+  "description": "Phased startup pipeline for any coding agent. Sync skills and agents into a project with one command.",
+  "type": "module",
+  "bin": {
+    "mmdup": "./scripts/sync.mjs"
+  },
+  "files": [
+    "scripts/",
+    "skills/",
+    "agents/",
+    ".claude-plugin/",
+    "catalog/tools.md",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mr3DWeb/startup-kit.git"
+  },
+  "homepage": "https://github.com/Mr3DWeb/startup-kit",
+  "bugs": {
+    "url": "https://github.com/Mr3DWeb/startup-kit/issues"
+  },
+  "author": "Mr3DWeb",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mmdup",
+    "agent-skills",
+    "startup",
+    "claude-code",
+    "cursor",
+    "codex"
+  ]
+}

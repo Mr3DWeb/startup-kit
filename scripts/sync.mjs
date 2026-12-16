@@ -4,8 +4,12 @@
 // host: Claude Code, Cursor, Codex, Copilot, and similar. Copy, do not symlink
 // (this kit is used on Windows).
 //
-// Usage:  node scripts/sync.mjs <project-path> [--no-matt] [--force-matt]
+// Usage (any of these):
+//   npx --yes github:Mr3DWeb/startup-kit
+//   npx --yes github:Mr3DWeb/startup-kit -- .
+//   node path/to/startup-kit/scripts/sync.mjs [project-path] [--no-matt] [--force-matt]
 //
+// With no project path, syncs into the current working directory.
 // Only touches what it manages: skills/mmdup-*, the agents and Matt skills
 // listed in the project's .claude/mmdup.json from the previous run.
 // Project-specific skills and agents are never overwritten or removed.
@@ -17,12 +21,27 @@ import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
-const target = args.find((a) => !a.startsWith('--'));
+let positional = args.filter((a) => !a.startsWith('--'));
 
-if (!target) {
-  console.error('Usage: node scripts/sync.mjs <project-path> [--no-matt] [--force-matt]');
-  process.exit(1);
+if (positional[0] === 'sync') positional = positional.slice(1);
+
+if (flags.has('--help') || flags.has('-h') || positional[0] === 'help') {
+  console.log(`mmdup — install the pipeline into a project
+
+Usage:
+  npx --yes github:Mr3DWeb/startup-kit
+  npx --yes github:Mr3DWeb/startup-kit -- [project-path] [--no-matt] [--force-matt]
+  mmdup [project-path] [--no-matt] [--force-matt]
+
+With no project path, uses the current directory.
+Flags:
+  --no-matt      skip copying Matt Pocock skills
+  --force-matt   replace Matt skills even if the project already has them
+`);
+  process.exit(0);
 }
+
+const target = positional[0] || process.cwd();
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const project = path.resolve(target);

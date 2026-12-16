@@ -6,13 +6,22 @@ Principle: **state lives in files, not in chat.** Every phase reads and writes t
 
 ## Install into a project
 
-mmdup is copied into each project's `.claude/` and `.agents/` folders and committed with them. That is what makes it load on every host (cloud sessions only see what is in the repo).
+From the **project root** (any coding agent can run this):
 
-```
-node D:\Projects\Personal\startup-kit\scripts\sync.mjs D:\Projects\Personal\<project>
+```bash
+npx --yes github:Mr3DWeb/startup-kit
 ```
 
-This copies the mmdup skills and agents into both host folders (copied, not symlinked — Windows-safe), plus the Matt Pocock skills mmdup relies on (from your global install), and writes `mmdup.json` in each. Product instructions live in `AGENTS.md`; `CLAUDE.md` is only `@AGENTS.md`. Commit `.claude/`, `.agents/`, `AGENTS.md`, and `CLAUDE.md`. Run sync again any time; it only replaces what it installed and never touches project-specific skills or agents. Later, `/mmdup-update` does the whole refresh for you.
+That downloads mmdup and syncs into the current directory. Optional path and flags:
+
+```bash
+npx --yes github:Mr3DWeb/startup-kit -- /path/to/project
+npx --yes github:Mr3DWeb/startup-kit -- --no-matt
+```
+
+Local checkout still works: `node path/to/startup-kit/scripts/sync.mjs .`
+
+This copies the mmdup skills and agents into both `.claude/` and `.agents/` (copied, not symlinked — Windows-safe), plus the Matt Pocock skills mmdup relies on (from your global install), and writes `mmdup.json` in each. Product instructions live in `AGENTS.md`; `CLAUDE.md` is only `@AGENTS.md`. Commit `.claude/`, `.agents/`, `AGENTS.md`, and `CLAUDE.md`. Run the same command again any time; it only replaces what it installed and never touches project-specific skills or agents. Later, `/mmdup-update` does the whole refresh for you.
 
 ## Where each phase runs
 
