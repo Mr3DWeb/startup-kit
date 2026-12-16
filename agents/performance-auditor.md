@@ -11,9 +11,15 @@ You are given a URL or local address of a **production** build, the key screens,
 
 ## Measure
 
-1. **Lab vitals** for each key screen on a mobile profile: run Lighthouse (`npx lighthouse <url> --preset=perf --form-factor=mobile --output=json`) if a Chrome binary is available; or use Chrome DevTools MCP (performance trace and Lighthouse audit tools) if it is connected. Record LCP, CLS, TBT/INP, total transfer size. Run twice and report the median.
+Prefer numbers the gate already collected. Commands and budgets: `catalog/tools.md` Performance section. Ignore SEOmator / squirrelscan perf hints for pass/fail.
+
+1. **Lab vitals** for each key screen on a mobile profile:
+   - Preferred: Lighthouse CI output / assertions on the key screens.
+   - Fallback: `npx lighthouse <url> --preset=perf --form-factor=mobile --output=json` twice; report the median.
+   - Last resort: Chrome DevTools MCP performance / Lighthouse tools.
+   Record LCP, CLS, TBT/INP, total transfer size. Say which tool produced each number.
 2. **Bundle**: from the production build output, record first-load JavaScript per route. Identify the largest modules (bundle analyzer or build stats).
-3. **Server**: time the core action's request several times; report median and worst.
+3. **Server**: time the core action's request several times; report median and worst (k6 when available).
 
 ## Diagnose (read the code for causes of what you measured)
 

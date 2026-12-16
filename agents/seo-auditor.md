@@ -25,6 +25,13 @@ Output: an intent table (group, example queries, target page, title, priority), 
 
 # Audit mode (SEO gate, on a running site)
 
+You are given a URL, the public route list, and whatever tool output the gate already collected (SEOmator JSON required when the binary exists; optional squirrelscan JSON). Commands and gate rules: `catalog/tools.md` SEO tools section.
+
+## Tools first
+1. Confirm SEOmator ran (or is listed "not checked"). Triage its findings against the live server HTML — report a tool hit only after you can point at the page or `file:line`. Do not re-measure Core Web Vitals here; point at the latest performance audit.
+2. If squirrelscan output is present, keep only non-duplicate findings, especially agent-experience (AI crawlers, `llms.txt`, AGENTS.md). Missing `llms.txt` alone is not a gate failure unless the product has docs agents must read.
+3. `curl` (or equivalent) each public page and judge the **server** HTML. Content that exists only after client rendering is a finding.
+
 ## Crawl and index
 - `robots.txt` exists, allows the public pages, blocks app/private routes, and points to the sitemap.
 - `sitemap.xml` exists, lists every public page with its canonical URL, and nothing private.
@@ -46,15 +53,24 @@ Output: an intent table (group, example queries, target page, title, priority), 
 - The home page says who the product is for and what it does in the first screen of text.
 - For multilingual sites: `hreflang` is correct and each language has its own URL.
 
+## Answer-engine readiness (same gate)
+- The answer to the page's main query is in the first screen of server HTML, in the user's language.
+- JSON-LD matches visible text; product name, creator, and canonical URL are consistent with `docs/product.md`.
+- `robots.txt` records an explicit decision about AI crawlers (allow or block); silence is a finding.
+- Canvas / WebGL-only content has an HTML text equivalent.
+- `/llms.txt` is optional; if present it must be valid markdown with working links.
+
 ## Dependencies
 - Core Web Vitals affect ranking; refer to the latest performance report in `docs/audits/` rather than re-measuring.
 - Mobile rendering has no horizontal scroll and readable text.
 
 ## Output
 
-`[blocker|high|medium|low] page or file:line — what is wrong — fix`
+List which tools ran and which were unavailable.
+
+`[blocker|high|medium|low] page or file:line — what is wrong — fix` (cite SEOmator / squirrelscan / curl when a tool caught it)
 
 - blocker: public pages cannot be crawled or indexed, or private pages can be
-- high: missing/duplicate titles, no server-rendered content, broken canonical or sitemap
+- high: missing/duplicate titles, no server-rendered content, broken canonical or sitemap; confirmed SEOmator `fail_ci` / over-threshold issues
 
 Then **Content gaps** (searches with no matching page) and **Not checked**. Do not promise rankings. Do not edit files.

@@ -75,7 +75,8 @@ messages/         user-facing copy per locale
 
 Rules are followed while the code is written. A gate only reports what was missed.
 
-- **Public pages** (a stranger can open them): one title, one h1, server-rendered text, `lang` and `dir`, a canonical URL, and real links. Write these into the page. The SEO gate checks afterwards.
+- **Public pages** (a stranger can open them): one title, one h1, server-rendered text, `lang` and `dir`, a canonical URL, real links, and share metadata when the page is meant to be shared. Write these into the page while building. The SEO gate (SEOmator + checklist) only reports what was missed.
+- **Key screens performance:** stay inside the budgets in the performance gate (LCP, INP, CLS, first-load JS). Measure with Lighthouse CI at the gate; do not wait for the gate to discover an obviously heavy client bundle.
 - **`/design-lab` and logged-in screens:** `noindex`. The public-page rules do not apply. Brand, copy, RTL, and motion still do.
 - **Every screen, including the prototype:** tokens, the motion section of `docs/brand.md`, and logical CSS properties.
 - **Security:** authorisation and validation are written into the mutation (rule 8). Scanners run later, and only against this project's own URL.

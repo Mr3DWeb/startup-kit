@@ -13,15 +13,18 @@ Check, do not install. The canonical list is `catalog/tools.md` next to this kit
 |---|---|---|
 | git, Node (version in `package.json` engines), pnpm | `git --version`, `node -v`, `pnpm -v` | everything |
 | GitHub CLI, authenticated | `gh auth status` | issues in phases 2–7 |
-| Matt Pocock skills in `.claude/skills/` | list the folder | phases 2 and 3 |
+| Matt Pocock skills in `.claude/skills/` and `.agents/skills/` | list both folders | phases 2 and 3 |
 
 ## Recommended
 | Tool | What it adds | Used by | Install |
 |---|---|---|---|
-| Playwright MCP | Agents drive a real browser: click through flows, check screens | `qa-tester`, `ux-reviewer`, build review | `claude mcp add playwright -s user -- npx @playwright/mcp@latest` then `npx playwright install` |
-| Chrome DevTools MCP | Performance traces, Lighthouse audits, console and network inspection | `performance-auditor`, `seo-auditor` | `claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest` |
+| Playwright MCP | Agents drive a real browser: click through flows, check screens | `qa-tester`, `ux-reviewer`, build review | Host MCP config + `npx @playwright/mcp@latest`, then `npx playwright install` |
+| Chrome DevTools MCP | Performance traces, Lighthouse audits, console and network inspection | `performance-auditor` (fallback) | Host MCP config + `npx chrome-devtools-mcp@latest` |
+| Lighthouse CI (`@lhci/cli`) | Authoritative performance budgets on key screens | `/mmdup-gate-performance`, `performance-auditor` | `npm install -g @lhci/cli` (or project devDependency). Check: `lhci --version` |
+| SEOmator (`@seomator/seo-audit`) | Technical SEO crawl that can fail the SEO gate | `/mmdup-gate-seo`, `seo-auditor` | `npm install -g @seomator/seo-audit`. Check: `seomator --version` |
+| squirrelscan | Optional second SEO/AX pass for agents; report-only, local audit only | `/mmdup-gate-seo` companion | `npm install -g squirrelscan`. Check: `squirrel --version`. Do not require `squirrel ci` (cloud) |
 | Graphify | A map of the codebase so agents navigate instead of re-reading files. Set up on the first source files during build, then refreshed by git hooks. No file-count threshold | build phase | `uv tool install graphifyy` (the build phase runs `graphify hook install`) |
-| Ponytail | Makes agents reuse existing code and platform features before writing new code | `builder` | `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
+| Ponytail | Makes agents reuse existing code and platform features before writing new code | `builder` | Host-specific plugin install if available; otherwise skip |
 | gitleaks | Finds secrets in the repo and its history | `security-auditor` | see the project's releases page; `gitleaks version` to check |
 | Semgrep | Static security analysis | `security-auditor` | `pipx install semgrep`; check its docs for Windows support (it may need WSL) |
 
@@ -46,6 +49,6 @@ Check `package.json` and the lint config for these; report which are present.
 | A Search Console connection | Real search queries and clicks for your own site, free | After launch; used by `seo-auditor` and `/mmdup-operate` |
 | Paid keyword data (DataForSEO, Ahrefs, Semrush) | Search volumes and competitor keywords | Paid; coverage for Persian queries is limited |
 
-Built into Claude Code, nothing to install: `/context` and `/usage` (what is filling the context and the limits), `/security-review` (reviews pending changes).
+Host-built-ins (when present): context/usage inspectors and a pending-change security review. They are optional extras, not substitutes for the CLIs above.
 
 Finish with a three-line summary: what is ready, what is missing that the next phase needs, what can wait.

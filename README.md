@@ -1,27 +1,27 @@
 # mmdup
 
-A fixed pipeline for taking a startup from idea to a running product, driven through Claude Code. The commands and the agent team are the same for every product; only the files inside each project differ.
+A fixed pipeline for taking a startup from idea to a running product, driven by coding agents. The commands and the agent team are the same for every product; only the files inside each project differ. It is not tied to one host: the same skills load in Claude Code, Cursor, Codex, Copilot, and similar tools that read Agent Skills.
 
 Principle: **state lives in files, not in chat.** Every phase reads and writes the same files in the repo, so any phase can continue in a fresh session, on the web or locally, without losing anything. This is also the main way token use stays low.
 
 ## Install into a project
 
-mmdup is copied into each project's `.claude/` folder and committed with it. That is what makes it load everywhere: local CLI, the desktop Code tab, and Claude Code on the web (cloud sessions only see what is in the repo).
+mmdup is copied into each project's `.claude/` and `.agents/` folders and committed with them. That is what makes it load on every host (cloud sessions only see what is in the repo).
 
 ```
 node D:\Projects\Personal\startup-kit\scripts\sync.mjs D:\Projects\Personal\<project>
 ```
 
-This copies the mmdup skills and agents, plus the Matt Pocock skills mmdup relies on (from your global install), and writes `.claude/mmdup.json`. Commit `.claude/`. Run it again any time; it only replaces what it installed and never touches project-specific skills or agents. Later, `/mmdup-update` does the whole refresh for you.
+This copies the mmdup skills and agents into both host folders (copied, not symlinked — Windows-safe), plus the Matt Pocock skills mmdup relies on (from your global install), and writes `mmdup.json` in each. Product instructions live in `AGENTS.md`; `CLAUDE.md` is only `@AGENTS.md`. Commit `.claude/`, `.agents/`, `AGENTS.md`, and `CLAUDE.md`. Run sync again any time; it only replaces what it installed and never touches project-specific skills or agents. Later, `/mmdup-update` does the whole refresh for you.
 
 ## Where each phase runs
 
 | Work | Where |
 |---|---|
-| Talking phases: discovery, spec, go-to-market, operate | Claude Code web or local |
-| Identity (needs a browser preview), build, gates, launch | Local: Claude Code or the desktop app's Code tab |
+| Talking phases: discovery, spec, go-to-market, operate | Any coding-agent host (local or cloud) with the repo checked out |
+| Identity (needs a browser preview), build, gates, launch | Local host with a browser and the project tools installed |
 
-A web session starts with `/mmdup-web`, which also sets the session's git identity to the project owner's so the work is credited to them. Work done on the web lands on a branch with a pull request; squash-merge it and pull before continuing locally.
+A Claude Code web session can start with `/mmdup-web`, which also sets the session's git identity to the project owner's so the work is credited to them. Work done on the web lands on a branch with a pull request; squash-merge it and pull before continuing locally. Other hosts follow the same file state (`STATUS.md` + `docs/`).
 
 ## The pipeline
 
@@ -52,10 +52,11 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 |---|---|
 | `/mmdup-setup` | Creates `STATUS.md` and `docs/` from templates, asks about name, market, stack, people and legacy code. If old code exists, one subagent reads it once and writes `docs/legacy-notes.md`. |
 | `/mmdup-next` | Reads `STATUS.md` and says which phase the project is in, what blocks the checkpoint, and what to run next. Use it whenever you are unsure. |
-| `/mmdup-web` | Prepares a cloud session: checks branch, mmdup files, tools and missing environment variables, installs dependencies if code will run, then reports project state. |
+| `/mmdup-web` | Prepares a Claude Code cloud session: checks branch, mmdup files, tools and missing environment variables, installs dependencies if code will run, then reports project state. |
 | `/mmdup-health` | Codebase health check against `docs/engineering.md`: boundaries, duplication, dead code, hotspots, test gaps. Writes a report and opens refactoring issues. After each milestone and monthly. |
 | `/mmdup-doctor` | Checks which supporting tools are installed, what each is for, and how to add missing ones. |
 | `/mmdup-update` | Updates the mmdup source, the Matt Pocock skills and installed tools, then re-syncs into the project. Local only. |
+| `/mmdup-brief` | Rewrites the human product brief UI (`docs/brief/`) and `docs/founder-brief.md` from `STATUS.md` + `docs/`. |
 
 ### Phases
 
@@ -67,8 +68,8 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 | `/mmdup-build` | Orchestrator. Runs builders in parallel worktrees (count set in `docs/stack.md`), re-runs checks itself, reviews diffs, checks UI in a browser, and waits for the human on `needs-eyes` issues only. Also accepts "do issue N". |
 | `/mmdup-gate-security` | Independent security audit. Pass = no open blocker/high finding. |
 | `/mmdup-gate-quality` | Test suite and CI check, plus a hands-on QA pass in a real browser. |
-| `/mmdup-gate-performance` | Measures a production build against fixed budgets (LCP, INP, CLS, bundle size, server response). |
-| `/mmdup-gate-seo` | Audits public pages: crawlability, metadata, structured data, sharing previews. |
+| `/mmdup-gate-performance` | Measures a production build against fixed budgets (LCP, INP, CLS, bundle size, server response) via Lighthouse CI. |
+| `/mmdup-gate-seo` | Audits public pages with SEOmator (gate) plus checklist; optional squirrelscan for agent-experience misses. |
 | `/mmdup-marketing` | Builds the package a marketing team needs to start: positioning, pricing, messaging, keywords, launch plan, one-page brief. |
 | `/mmdup-launch` | Verifies production and product readiness item by item, with evidence. Does not deploy. |
 | `/mmdup-operate` | Weekly review: numbers, feedback, reliability, cost; at most three decisions; issues; updated evidence in `docs/product.md`. |
@@ -95,13 +96,15 @@ Only `builder` writes code. Everyone else returns findings.
 | `data-analyst` | Product analyst | Operate | Funnel, real-vs-noise changes, drop-off points, missing data |
 | `support-triage` | Support lead | Operate | Counted feedback themes, urgent items, draft issues, replies needed |
 
-Product-specific specialists (for example an evaluator for the quality and cost of AI answers) belong in that project's own `.claude/agents/`, not here. Sync never overwrites them.
+Product-specific specialists (for example an evaluator for the quality and cost of AI answers) belong in that project's own `.claude/agents/` or `.agents/agents/`, not here. Sync never overwrites them.
 
 ## Project files
 
 | File | Holds |
 |---|---|
 | `STATUS.md` | Current phase, checkpoints, open decisions, people, log |
+| `AGENTS.md` | Product instructions for every coding agent (source of truth) |
+| `CLAUDE.md` | `@AGENTS.md` only |
 | `docs/product.md` | User, problem, MVP, positioning, business model, riskiest assumptions, evidence |
 | `docs/brand.md` | Personality, voice, colour and type tokens, motion |
 | `docs/stack.md` | Market, stack, international-ready rules, hosting, services, commands, parallel builders |
@@ -112,7 +115,7 @@ Product-specific specialists (for example an evaluator for the quality and cost 
 | `docs/audits/` | Gate and launch reports |
 | `docs/marketing/` | Go-to-market handoff package |
 | `docs/ops/` | Metric definitions and weekly reviews |
-| `.claude/mmdup.json` | Installed mmdup version and source path |
+| `.claude/mmdup.json` / `.agents/mmdup.json` | Installed mmdup version and source path (`.claude` is canonical) |
 
 All project files are in English. Product copy is in the product's language. Conversation follows the language the human writes in.
 
@@ -130,10 +133,12 @@ All project files are in English. Product copy is in the product's language. Con
 mmdup depends on one external skill set and can use several tools. The canonical list — what each tool is for, which phase runs it, and where a scanner is allowed to point — is `catalog/tools.md`. `/mmdup-doctor` checks the machine against that list.
 
 - **Matt Pocock skills** (required for spec and build): grilling, PRD, issues, TDD, code review. Copied into each project by sync so they also load on the web.
-- **Browser tools:** Playwright MCP (drive flows) and Chrome DevTools MCP (performance traces, Lighthouse) for QA, UX and performance agents.
+- **Browser tools:** Playwright MCP (drive flows) and Chrome DevTools MCP (performance traces, Lighthouse fallback) for QA, UX and performance agents.
+- **Performance gate:** Lighthouse CI on key screens (authoritative). Bundle analyzer / build stats; k6 on the core endpoint. Field `web-vitals` after launch.
+- **SEO gate:** SEOmator (fails the gate). Optional squirrelscan local audit for agent-experience misses (report-only; not `squirrel ci`). Server HTML still checked with `curl`.
 - **Token and context:** Graphify (codebase map, set up on the first source files during build, refreshed by git hooks), Ponytail (less duplicate code), ccusage (measure), rtk (shorter shell output). Skills stay out of context until their command is run (`disable-model-invocation`).
 - **A visual map of this pipeline,** in Persian: `catalog/map.html`.
-- **Security:** gitleaks, Semgrep, the built-in `/security-review`; OWASP ZAP baseline against your own staging only.
+- **Security:** gitleaks, Semgrep, Nuclei / OWASP ZAP baseline against your own staging only.
 - **Search data:** a Search Console connection after launch; paid keyword APIs are optional.
 - **Project management:** GitHub Issues with labels and milestones. No extra tool.
 

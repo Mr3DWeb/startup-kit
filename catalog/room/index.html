@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مسیر یک محصول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Lemonada:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #e7eee9;
+      --ink: #17211e;
+      --muted: #3e5149;
+      --thread: #0c6b66;
+      --line: #c5d5ce;
+      --human: #9a4318;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Lemonada, Tahoma, serif;
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    button, h1, h2, .en { font-family: Fraunces, Georgia, serif; }
+    button { cursor: pointer; }
+    #process { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 64px; }
+    .hero .en { margin: 0; color: var(--thread); font-size: 15px; font-weight: 650; }
+    .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .hero h1 { margin: 0; font-family: Lemonada, serif; font-size: clamp(40px, 6vw, 64px); font-weight: 600; line-height: 1.15; }
+    #open-agents {
+      border: 0;
+      background: var(--ink);
+      color: #f7faf8;
+      border-radius: 999px;
+      min-height: 48px;
+      padding: 0 22px;
+      font-size: 22px;
+      font-weight: 650;
+    }
+    .lead { max-width: 40em; margin: 12px 0 0; color: var(--muted); }
+    .laws { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; margin: 22px 0 0; padding: 0; list-style: none; }
+    .laws li { position: relative; padding-inline-start: 14px; }
+    .laws li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0.7em;
+      width: 7px;
+      height: 7px;
+      background: var(--thread);
+    }
+    .phases { list-style: none; margin: 18px 0 0; padding: 0; }
+    .phases li {
+      display: grid;
+      grid-template-columns: 48px 132px 1fr 168px;
+      gap: 8px 16px;
+      align-items: start;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+    .num { font-size: 34px; line-height: 1; color: var(--thread); }
+    .phases h2 { margin: 4px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; }
+    .phases p { margin: 0; }
+    .who, .hand { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .hand { color: var(--human); }
+    .file { margin: 4px 0 0; color: var(--thread); font-size: 14px; }
+    .file span { display: block; direction: ltr; text-align: left; font-family: Fraunces, Georgia, serif; }
+    .foot { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    #cinema { position: fixed; inset: 0; background: var(--paper); }
+    #cinema[hidden], #process[hidden], #card[hidden], #prev[hidden], #next[hidden] { display: none; }
+    #stage { width: 100%; height: 100%; display: block; }
+    #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #tags span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 112px;
+      font-family: Fraunces, Georgia, serif;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--ink);
+    }
+    .top { position: absolute; inset: 18px 0 auto 0; height: 52px; pointer-events: none; }
+    #word {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      margin: 0;
+      transform: translateX(-50%);
+      font-size: 42px;
+      font-weight: 650;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    #back {
+      position: absolute;
+      top: 2px;
+      left: calc(50% - 86px);
+      transform: translateX(-100%);
+      pointer-events: auto;
+      border: 0;
+      background: #f7faf8;
+      color: var(--ink);
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 0 16px;
+      font-family: Lemonada, serif;
+      font-size: 18px;
+    }
+    #card {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(390px, 92vw);
+      padding: 88px 36px 36px;
+      background: rgba(23, 33, 30, 0.84);
+      color: #f7faf8;
+    }
+    #card-name {
+      margin: 0;
+      direction: ltr;
+      text-align: right;
+      font-size: 58px;
+      font-weight: 650;
+      letter-spacing: -0.045em;
+      line-height: 0.9;
+    }
+    #card-phases {
+      margin: 12px 0 0;
+      direction: ltr;
+      text-align: right;
+      font-family: Fraunces, Georgia, serif;
+      font-size: 18px;
+      color: #d7ebe8;
+    }
+    #card-text { margin: 28px 0 0; font-size: 26px; line-height: 1.95; }
+    #prev, #next {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      margin: -36px 0 0 -36px;
+      border: 0;
+      border-radius: 50%;
+      background: #f7faf8;
+      color: var(--ink);
+      font-family: Lemonada, serif;
+      font-size: 18px;
+      box-shadow: 0 8px 20px rgba(23, 33, 30, 0.08);
+    }
+    @media (max-width: 800px) {
+      .laws, .phases li { grid-template-columns: 1fr; }
+      .file span { text-align: right; }
+      #card { top: auto; width: 100%; max-height: 46%; overflow: auto; padding: 20px 18px 28px; }
+      #card-name { font-size: 40px; }
+      #card-text { margin-top: 12px; font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="process"></main>
+  <section id="cinema" hidden>
+    <canvas id="stage"></canvas>
+    <div id="tags"></div>
+    <div class="top">
+      <h1 id="word">agent</h1>
+      <button id="back" type="button">بازگشت</button>
+    </div>
+    <aside id="card" hidden>
+      <h2 id="card-name"></h2>
+      <p id="card-phases"></p>
+      <p id="card-text"></p>
+    </aside>
+    <button id="prev" type="button" hidden>قبلی</button>
+    <button id="next" type="button" hidden>بعدی</button>
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="./data.js"></script>
+  <script src="./cinema.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>

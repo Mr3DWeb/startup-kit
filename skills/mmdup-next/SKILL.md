@@ -24,6 +24,6 @@ disable-model-invocation: true
 | 6 Launch | `/mmdup-launch` | local |
 | 7 Operate | `/mmdup-operate` | web or local, weekly |
 
-Other commands: `/mmdup-health` (codebase health check, after each milestone), `/mmdup-web` (prepare a Claude Code web session and report), `/mmdup-doctor` (check tools), `/mmdup-update` (refresh mmdup, Matt Pocock skills and tools).
+Other commands: `/mmdup-health` (codebase health check, after each milestone), `/mmdup-web` (prepare a Claude Code cloud session and report), `/mmdup-doctor` (check tools), `/mmdup-update` (refresh mmdup, Matt Pocock skills and tools), `/mmdup-brief` (human product brief).
 
 If the human says a checkpoint is approved, tick it with today's date, add a Log line, and update "Current phase". Never tick a box on your own judgment.

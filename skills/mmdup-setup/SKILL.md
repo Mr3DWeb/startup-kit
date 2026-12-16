@@ -10,9 +10,9 @@ Goal: after this runs, every other mmdup skill finds the same files in the same 
 
 ## 1. Scaffold
 
-1. Check which of these exist: `CLAUDE.md`, `CONTEXT.md`, `STATUS.md`, `docs/product.md`, `docs/brand.md`, `docs/stack.md`, `docs/engineering.md`, `docs/audits/`, `docs/marketing/`.
-2. For each missing file, copy the template from the `templates/` folder that sits next to this SKILL.md (`${CLAUDE_SKILL_DIR}/templates/`). Never overwrite an existing file; list it and leave it.
-3. If `CLAUDE.md` exists, append the "mmdup" section from `templates/CLAUDE.md` unless it is already there. Keep everything else in that file.
+1. Check which of these exist: `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `STATUS.md`, `docs/product.md`, `docs/brand.md`, `docs/stack.md`, `docs/engineering.md`, `docs/audits/`, `docs/marketing/`.
+2. For each missing file, copy the template from the `templates/` folder that sits next to this SKILL.md (`${CLAUDE_SKILL_DIR}/templates/`). Never overwrite an existing file; list it and leave it. `AGENTS.md` holds the product instructions; `CLAUDE.md` is only `@AGENTS.md` so Claude Code and other hosts share one source of truth.
+3. If `AGENTS.md` is missing but an older full `CLAUDE.md` exists (has the mmdup section, no `@AGENTS.md`), copy that body into `AGENTS.md` and rewrite `CLAUDE.md` to `@AGENTS.md`. If `CLAUDE.md` already points at `@AGENTS.md`, leave both alone.
 4. Create `docs/audits/.gitkeep` and `docs/marketing/.gitkeep`.
 
 ## 2. Ask the human (one question at a time)
