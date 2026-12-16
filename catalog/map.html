@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خط تولید mmdup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #e7eee9;
+      --ink: #17211e;
+      --muted: #3e5149;
+      --line: #c5d2cb;
+      --thread: #0c6b66;
+      --thread-soft: #d7ebe8;
+      --panel: #f7faf8;
+      --human: #9a4318;
+      --planned: #6e675c;
+      --shadow: 0 1px 0 rgba(23, 33, 30, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(12, 107, 102, 0.16) 1px, transparent 0) 0 0 / 22px 22px,
+        var(--paper);
+      color: var(--ink);
+      font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .wrap {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 80px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-family: "Markazi Text", Vazirmatn, serif;
+      font-size: clamp(48px, 8vw, 76px);
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 38em;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta b { color: var(--ink); font-weight: 600; }
+    a { color: var(--thread); }
+    a:focus-visible { outline: 2px solid var(--thread); outline-offset: 3px; }
+
+    .principle {
+      margin: 36px 0 8px;
+      padding: 18px 20px;
+      background: var(--panel);
+      border-inline-start: 4px solid var(--thread);
+    }
+
+    .principle strong { font-weight: 600; }
+    .principle p { margin: 0; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 6px;
+    }
+
+    .chip, .phase-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .chip.now, .phase-chip.now {
+      background: var(--thread-soft);
+      color: #084742;
+    }
+
+    .chip.later, .phase-chip.later {
+      background: transparent;
+      color: var(--planned);
+      box-shadow: inset 0 0 0 1px #b7b0a4;
+    }
+
+    .chip.human {
+      background: transparent;
+      color: var(--human);
+      box-shadow: inset 0 0 0 1px #e2b79a;
+    }
+
+    .rail {
+      position: relative;
+      margin-top: 28px;
+      padding-inline-start: 36px;
+    }
+
+    .rail::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--line);
+      transform-origin: top;
+      animation: grow 900ms var(--ease) both;
+    }
+
+    @keyframes grow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    .phase {
+      position: relative;
+      margin: 0 0 10px;
+    }
+
+    .phase::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -30px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--thread);
+      background: var(--paper);
+      border-radius: 2px;
+    }
+
+    .phase[open]::before { background: var(--thread); }
+
+    .phase summary {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: baseline;
+      padding: 12px 4px 12px 8px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .phase summary::-webkit-details-marker { display: none; }
+    .phase summary:focus-visible {
+      outline: 2px solid var(--thread);
+      outline-offset: 3px;
+    }
+
+    .num {
+      font-family: "Markazi Text", serif;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--thread);
+      min-width: 1.6em;
+    }
+
+    .title {
+      font-family: "Markazi Text", Vazirmatn, serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .one {
+      grid-column: 2;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .body {
+      margin: 0 0 8px;
+      padding: 4px 8px 16px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .col {
+      background: var(--panel);
+      padding: 14px 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .body .col:nth-child(2) {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px #d5cfc3;
+    }
+
+    .col h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .col ul {
+      margin: 0;
+      padding: 0 1.1em 0 0;
+    }
+
+    .col li { margin: 0 0 4px; }
+    .col li:last-child { margin-bottom: 0; }
+
+    .out {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notes {
+      display: grid;
+      gap: 12px;
+      margin-top: 36px;
+    }
+
+    .notes article {
+      padding: 16px 18px;
+      background: var(--panel);
+    }
+
+    .notes h2 {
+      margin: 0 0 6px;
+      font-family: "Markazi Text", Vazirmatn, serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .notes p { margin: 0; }
+    .notes p + p { margin-top: 8px; }
+
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      .body { grid-template-columns: 1fr; }
+      .title { font-size: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rail::before { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>خط تولید</h1>
+      <p>نقشهٔ خود mmdup، نسخه ۰.۴.۵. هر ردیف یک فاز است. ستون پررنگ همین حالا داخل اسکیل صدا زده می‌شود. ستون خط‌دار تصمیم گرفته شده و هنوز به اسکیل وصل نیست.</p>
+      <div class="meta">
+        <span><a href="system.html">اتاق سیستم: ۱۷ اسکیل، ۱۵ ایجنت</a></span>
+        <span>وضعیت در <b>STATUS.md</b></span>
+        <span>فقط انسان چک‌پوینت را تیک می‌زند</span>
+        <span>فقط <b>builder</b> کد محصول را می‌نویسد</span>
+      </div>
+    </header>
+
+    <div class="principle">
+      <p><strong>موقع ساخت رعایت می‌شود، گیت فقط جاافتاده را می‌گیرد.</strong> سئو مال صفحه‌ای است که غریبه بدون ورود باز می‌کند، و همان موقع نوشتن HTML اعمال می‌شود. پروتوتایپ <b>/design-lab</b> از سئو معاف است و ایندکس نمی‌شود. موشن، توکن برند و راست‌چین در پروتوتایپ هم هست.</p>
+    </div>
+
+    <div class="legend">
+      <span class="chip now">الان داخل اسکیل</span>
+      <span class="chip later">تصمیم، هنوز سیم نشده</span>
+    </div>
+
+    <div class="rail">
+      <details class="phase">
+        <summary>
+          <span class="num">۰</span>
+          <span>
+            <span class="title">کشف ایده</span>
+            <p class="one">مصاحبه، یکی‌یکی. جواب مبهم برمی‌گردد. آخرش go، go با تغییر، یا پارک.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li>خود اسکیل، سؤال به سؤال، مستقیم داخل <span dir="ltr">docs/product.md</span></li>
+              <li><span dir="ltr">pricing-analyst</span> برای هزینهٔ یک کاربر</li>
+              <li><span dir="ltr">product-manager</span> برای حمله به ایده</li>
+              <li>جست‌وجوی وب، فقط داخل همان دو نقش</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>عمداً این‌جا نیست</h3>
+            <ul>
+              <li>کد، طراحی، سئو، Graphify</li>
+              <li>grill مت پوکوک. آن مال فاز مشخصات است</li>
+            </ul>
+          </div>
+          <p class="out">خروجی: <span dir="ltr">docs/product.md</span> و تصمیم کنار چک‌پوینت ۰. پارک یعنی فاز بعدی حق شروع ندارد.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۱</span>
+          <span>
+            <span class="title">هویت</span>
+            <p class="one">سه جهت واقعاً متفاوت، پروتوتایپ زنده، لحن، و تأیید با چشم خودت.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li>مرورگر در عرض موبایل و دسکتاپ</li>
+              <li>اسکیل <span dir="ltr">prototype</span> مت پوکوک، اگر نصب باشد</li>
+              <li><span dir="ltr">copywriter</span>، <span dir="ltr">ux-reviewer</span>، <span dir="ltr">product-manager</span></li>
+              <li><span dir="ltr">motion-specialist</span> وقتی محصول حرکتی است</li>
+              <li>اسکیل‌های Emil Kowalski برای موشن، اگر نصب باشند</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>تصمیم تازه</h3>
+            <ul>
+              <li>React Bits خودش استفاده می‌شود، به شرط جا شدن در بودجهٔ صفحه</li>
+              <li>سئو روی <span dir="ltr">/design-lab</span> اجرا نمی‌شود</li>
+            </ul>
+          </div>
+          <p class="out">خروجی: <span dir="ltr">docs/brand.md</span> و عکس صفحه‌های تأییدشده در <span dir="ltr">docs/design/</span>.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۲</span>
+          <span>
+            <span class="title">مشخصات</span>
+            <p class="one">زبان محصول قفل می‌شود، مدل داده نقد می‌شود، کار به ایشوهای عمودی خرد می‌شود.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li><span dir="ltr">grill-with-docs</span></li>
+              <li><span dir="ltr">backend-reviewer</span> و <span dir="ltr">tech-lead</span></li>
+              <li><span dir="ltr">to-prd</span> / <span dir="ltr">to-spec</span> و <span dir="ltr">to-issues</span> / <span dir="ltr">to-tickets</span></li>
+              <li><span dir="ltr">gh</span> برای ایشو و برچسب</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>عمداً این‌جا نیست</h3>
+            <ul>
+              <li>Graphify. هنوز سورس محصول ساخته نشده</li>
+              <li>اسکن امنیت و سئو</li>
+            </ul>
+          </div>
+          <p class="out">خروجی: <span dir="ltr">CONTEXT.md</span>، ADRها، PRD، و ایشوها با برچسب <span dir="ltr">ready-for-agent</span> یا <span dir="ltr">ready-for-human</span> و در صورت حساسیت <span dir="ltr">needs-eyes</span>.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۳</span>
+          <span>
+            <span class="title">ساخت</span>
+            <p class="one">بیلدرها در ورک‌تری موازی کد می‌نویسند. ارکستر خودش تست را دوباره اجرا می‌کند.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li><span dir="ltr">builder</span> با TDD، یک ایشو یک برنچ</li>
+              <li>دستورهای <span dir="ltr">docs/stack.md</span>: تایپ‌چک، لینت، Vitest، Playwright</li>
+              <li><span dir="ltr">code-review</span> مت پوکوک، اگر باشد</li>
+              <li>Graphify از اولین فایل سورس، بعد با هر کامیت</li>
+              <li>مرورگر روی diff رابط. <span dir="ltr">ux-reviewer</span> و <span dir="ltr">motion-specialist</span> در صورت نیاز</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>پیشنهاد دکتر، هنوز اجبار فاز نیست</h3>
+            <ul>
+              <li>Ponytail</li>
+              <li>کامپوننت سنگین React Bits، اگر بودجهٔ صفحه را رد کند</li>
+            </ul>
+          </div>
+          <p class="out">HTML عمومی همان موقع نوشتن قاعدهٔ سئو را رعایت می‌کند. <span dir="ltr">/design-lab</span> در همین فاز حذف می‌شود. ایشوی <span dir="ltr">needs-eyes</span> بدون نگاه تو مرج نمی‌شود.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۴</span>
+          <span>
+            <span class="title">چهار گیت</span>
+            <p class="one">امنیت، کیفیت، سرعت، سئو. پیدا می‌کنند و ایشو باز می‌کنند. هیچ‌کدام را خودشان درست نمی‌کنند.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان داخل اسکیل</h3>
+            <ul>
+              <li>امنیت: gitleaks، Semgrep، <span dir="ltr">pnpm audit</span>، ZAP اگر استیجینگ خودت باشد</li>
+              <li>کیفیت: سوییت تست، CI، <span dir="ltr">qa-tester</span> با Playwright</li>
+              <li>سرعت: Lighthouse موبایل یا Chrome DevTools، آمار باندل. بودجه: LCP ۲.۵ ثانیه، INP ۲۰۰ms، CLS ۰.۱، JS اولیه ۲۰۰KB</li>
+              <li>سئو: <span dir="ltr">seo-auditor</span> روی HTML سرور. صفحات لاگین و پروتوتایپ خارج‌اند</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>تصمیم، هنوز سیم نشده</h3>
+            <ul>
+              <li>Nuclei فقط روی نشانی خود پروژه. شدت‌های بالا. حالت fuzz خاموش</li>
+              <li>axe داخل گیت کیفیت</li>
+              <li>k6 روی همان یک درخواست اصلی</li>
+              <li>چک دیده‌شدن توسط مدل‌ها، داخل همان گیت سئو</li>
+              <li>گیت حقوقی و c15t</li>
+            </ul>
+          </div>
+          <p class="out">رد شدن یعنی blocker یا high باز. تیک را فقط تو می‌زنی. اسکنر به سایت هیچ‌کس دیگر زده نمی‌شود.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۵</span>
+          <span>
+            <span class="title">بازار</span>
+            <p class="one">بستهٔ جایگاه، قیمت، پیام، کلیدواژه و برنامهٔ لانچ. به سندها نیاز دارد، نه به تمام شدن کد.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li><span dir="ltr">marketing-strategist</span></li>
+              <li><span dir="ltr">pricing-analyst</span></li>
+              <li><span dir="ltr">seo-auditor</span> در حالت کلیدواژه</li>
+              <li><span dir="ltr">copywriter</span> برای پیام و طرح لندینگ</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>تصمیم، هنوز سیم نشده</h3>
+            <ul>
+              <li>اگر خودت مالک مارکتینگ باشی، ساخت لندینگ واقعی و سه محتوای اول</li>
+              <li>Search Console بعد از لانچ. حجم جست‌وجوی ساختگی نوشته نمی‌شود</li>
+            </ul>
+          </div>
+          <p class="out">خروجی در <span dir="ltr">docs/marketing/</span>. عدد حدسی برچسب فرض می‌خورد.</p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۶</span>
+          <span>
+            <span class="title">لانچ</span>
+            <p class="one">چک‌لیست با شاهد. خودش دیپلوی نمی‌کند.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان چک می‌شود</h3>
+            <ul>
+              <li>env، مهاجرت، یک restore واقعی، خطا، آنالیتیکس حلقهٔ اصلی، دامنه، rate limit، مسیر برگشت</li>
+              <li><span dir="ltr">qa-tester</span> یک بار روی پروداکشن</li>
+              <li><span dir="ltr">copywriter</span> در حالت بازبینی</li>
+              <li>وجود پیش‌نویس شرایط و حریم خصوصی، اگر داده یا پرداخت باشد</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>هنوز فاز جدا نشده</h3>
+            <ul>
+              <li>گیت حقوقی کامل، قبل از کاربر واقعی</li>
+              <li>رویدادها داخل دیتابیس خود محصول، تا ریویوی هفتگی به سرویس خارجی وابسته نباشد</li>
+            </ul>
+          </div>
+          <p class="out">خروجی: <span dir="ltr">docs/audits/launch-*.md</span></p>
+        </div>
+      </details>
+
+      <details class="phase">
+        <summary>
+          <span class="num">۷</span>
+          <span>
+            <span class="title">اجرای هفتگی</span>
+            <p class="one">عدد، بازخورد، هزینه. حداکثر سه تصمیم. بعدش ایشو.</p>
+          </span>
+        </summary>
+        <div class="body">
+          <div class="col">
+            <h3>الان صدا زده می‌شود</h3>
+            <ul>
+              <li><span dir="ltr">data-analyst</span></li>
+              <li><span dir="ltr">support-triage</span></li>
+              <li>هر عددی که انسان یا Search Console بتواند برساند</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>وابسته به لانچ</h3>
+            <ul>
+              <li>بدون رویدادهای <span dir="ltr">docs/ops/metrics.md</span> تحلیل حدس است و باید همین را بگوید</li>
+            </ul>
+          </div>
+          <p class="out">خروجی: <span dir="ltr">docs/ops/review-*.md</span></p>
+        </div>
+      </details>
+    </div>
+
+    <section class="notes">
+      <article>
+        <h2>Graphify از اولین کد</h2>
+        <p>جملهٔ «بعد از حدود صد فایل به‌صرفه است» فقط در توضیح دکتر بود. خود فاز ساخت از قبل می‌گفت: به محض وجود فایل سورس، نقشه ساخته شود. همان ماند. کشف ایده و مشخصات نقشه نمی‌سازند، چون هنوز کدی نیست. از اسکلت اول ساخت به بعد، با هر کامیت تازه می‌شود.</p>
+      </article>
+      <article>
+        <h2>یک اسکیل، یک لحظه</h2>
+        <p>همهٔ دستورهای mmdup طوری علامت خورده‌اند که متنشان خودبه‌خود وارد کانتکست نشود. تا <span dir="ltr">/mmdup-build</span> را نزنی، فاز ساخت خوانده نمی‌شود. آن فاز فقط نقش‌های خودش را صدا می‌زند. <span dir="ltr">/mmdup-next</span> از روی STATUS.md می‌گوید نوبت کدام است، بدون اینکه بقیهٔ اسکیل‌ها را باز کند.</p>
+        <p>مدیریت خود سیستم همین است: رفتار را در اسکیل همان فاز عوض می‌کنی، نسخه را در <span dir="ltr">plugin.json</span> بالا می‌بری، و سینک را دوباره به پروژه می‌زنی. این صفحه و <span dir="ltr">catalog/tools.md</span> برای تو هستند، نه برای پر کردن کانتکست ایجنت.</p>
+      </article>
+      <article>
+        <h2>حرکت نرم مال کل رابط است</h2>
+        <p>در هویت، <span dir="ltr">motion-specialist</span> دو سه مدت و دو سه منحنی را در <span dir="ltr">docs/brand.md</span> می‌نویسد. بیلدر همان را استفاده می‌کند: ورود با ease-out، حدود ۱۵۰ تا ۲۵۰ میلی‌ثانیه، فقط transform و opacity، و احترام به reduced-motion. در راست‌چین، حرکت افقی آینه می‌شود. گیت جدا ندارد. موقع ساخت رعایت می‌شود و روی diff انیمیشن بازبینی می‌شود.</p>
+      </article>
+      <article>
+        <h2>این صفحه محصول را توضیح نمی‌دهد</h2>
+        <p>دادهٔ اینجا خود خط تولید است، نسخه ۰.۴.۵. آگاهی از یک محصول خاص فایل دیگری است: <span dir="ltr">docs/founder-brief.md</span> داخل همان محصول، به فارسی، که اسکیلش هنوز نوشته نشده. آن یکی را با عدد و تصمیم واقعی همان اپ پر می‌کنیم، نه با این نقشه.</p>
+      </article>
+    </section>
+
+    <footer>هر فاز را باز کن. ستون پررنگ یعنی امروز در اسکیل هست.</footer>
+  </div>
+</body>
+</html>

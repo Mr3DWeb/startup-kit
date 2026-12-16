@@ -1,0 +1,17 @@
+{
+  "required": ["setup-matt-pocock-skills", "grill-with-docs", "tdd"],
+  "optional": [
+    "to-prd",
+    "to-spec",
+    "to-issues",
+    "to-tickets",
+    "implement",
+    "code-review",
+    "prototype",
+    "triage",
+    "diagnosing-bugs",
+    "domain-modeling",
+    "improve-codebase-architecture",
+    "research"
+  ]
+}
