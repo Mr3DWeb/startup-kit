@@ -8,6 +8,7 @@
 
 A box is ticked only on the human's explicit approval. Write the date next to it.
 
+- [ ] Adopt — inventory + look/codebase choices recorded (skip if greenfield)
 - [ ] 0 Discovery — `docs/product.md` approved, decision: <go | go with changes | parked>
 - [ ] 1 Identity — `docs/brand.md` + approved prototype screens
 - [ ] 2 Spec — PRD + issues created

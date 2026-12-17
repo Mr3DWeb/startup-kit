@@ -7,14 +7,16 @@ disable-model-invocation: true
 # What is next
 
 1. Read `STATUS.md` only. If it does not exist, say: run `/mmdup-setup`.
-2. Find the first unticked checkpoint. That is the current phase.
-3. Reply in the human's language, in at most 8 lines:
+2. If Legacy says there is existing code to keep or mine, and the Adopt checkpoint is unticked (or missing), the next command is `/mmdup-adopt` — before Discovery.
+3. Otherwise find the first unticked lifecycle checkpoint. That is the current phase. Skip Adopt when the project is greenfield (no existing product code).
+4. Reply in the human's language, in at most 8 lines:
    - Current phase and what "done" means for it.
    - Open decisions listed in `STATUS.md`.
    - The single command to run now, and where it runs best.
 
 | Phase | Command | Runs best |
 |---|---|---|
+| Adopt (existing code) | `/mmdup-adopt` | local (needs the repo); web OK for docs-only parts |
 | 0 Discovery | `/mmdup-discovery` | web or local |
 | 1 Identity | `/mmdup-identity` | local (needs a browser preview) |
 | 2 Spec | `/mmdup-spec` | web or local |

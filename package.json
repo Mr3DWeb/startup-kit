@@ -1,6 +1,6 @@
 {
   "name": "mmdup",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "Phased startup pipeline for any coding agent. Sync skills and agents into a project with one command.",
   "type": "module",
   "bin": {

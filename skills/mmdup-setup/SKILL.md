@@ -18,7 +18,7 @@ Goal: after this runs, every other mmdup skill finds the same files in the same 
 ## 2. Ask the human (one question at a time)
 
 - Project name and one-sentence description → `STATUS.md`, `docs/product.md`. If the name is provisional, add "Product name is provisional" under Open decisions in `STATUS.md`.
-- Existing code: yes or no? If yes, finish setup and stop. The next command is `/mmdup-adopt`, the entry phase. It reads the repo, drafts the missing docs, asks what the files cannot answer, and the human then chooses: continue on this code, redesign, or rebuild from a captured digest. Do not start discovery as if the product were blank. If that skill is not installed yet, stop after setup.
+- Existing code: yes or no? If yes, finish setup and stop. The next command is `/mmdup-adopt`, the entry phase. It inventories the repo, drafts missing docs, asks only what files and code cannot answer, and the human chooses: keep or redesign the look, and continue on this code or rebuild from a captured digest. Do not start discovery as if the product were blank.
 - Market: Iran only for now, international from day one, or Iran first and international later (the default)? → `docs/stack.md`.
 - Stack decisions already fixed (hosting, database, AI provider, languages)? → `docs/stack.md`. Leave the rest "undecided".
 - Who else works on this (partner, marketing team) and what do they own? → `STATUS.md` under "People".
@@ -36,6 +36,6 @@ The old code is read exactly once, by a subagent, so it never enters this sessio
 
 - If Matt Pocock's skills are present and `docs/agents/` is missing, tell the human to run `/setup-matt-pocock-skills`.
 - Add a first line to the Log in `STATUS.md`.
-- Print the next step: `/mmdup-next`.
+- Print the next step: `/mmdup-adopt` when existing code was yes; otherwise `/mmdup-next`.
 
 Do not start any phase work here.

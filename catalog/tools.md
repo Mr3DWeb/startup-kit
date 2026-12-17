@@ -12,7 +12,7 @@ A tool supports a review. It never replaces the agent's checklist, and it never 
 4. **Iran-first reachability.** If the launch market is Iran, the running product must not depend on a foreign SaaS that the host cannot reach. Record the choice in `docs/stack.md`. Agents may still use foreign tools on the founder's machine.
 5. **Optional packs stay off** until setup or an ADR turns them on. A 3D pack must not run on a product that has no 3D.
 6. **Write the rule in the phase that creates the thing. The later gate only catches misses.** Public HTML follows the public-page rules in `docs/engineering.md` while it is written. `/design-lab` and logged-in screens are `noindex` and are not SEO work. Motion, tokens, and RTL apply to the prototype too.
-7. **One skill in context.** Every mmdup skill sets `disable-model-invocation`, so its body loads only when the human runs that command. A phase spawns only its own agents. This catalog and `catalog/map.html` are for the human. Agents open them only when the running skill names them.
+7. **One skill in context.** Every mmdup skill sets `disable-model-invocation`, so its body loads only when the human runs that command. A phase spawns only its own agents. This catalog and `catalog/mmdup-guide.pdf` are for the human. Agents open them only when the running skill names them.
 8. **Graphify starts with the first source file** during build, then refreshes on commit. Discovery and spec do not run it, because there is no code to map. There is no 100-file threshold.
 
 ## Hosts
@@ -27,6 +27,7 @@ Subagent files in `agents/` are role checklists. Claude Code loads them as agent
 
 | Phase | Already in the pipeline | Tool to use | When it runs |
 |---|---|---|---|
+| Adopt | Inventory subagent, draft missing docs, look + codebase choices, propose earned checkpoints | Read-only Explore of the repo. No scanners. Browser only to show current screens. | Once after setup when product code already exists |
 | 0 Discovery | Founder interview, `pricing-analyst`, `product-manager` | WebSearch for the cheapest real-world test (a named competitor, a real price). No code tools. | Before any design spend |
 | 1 Identity | Three directions, `/design-lab`, `copywriter`, `ux-reviewer`, `motion-specialist` | Real browser at 375px and desktop. Matt Pocock `prototype` if present. Emil Kowalski short list for motion. React Bits and shadcnblocks only when the human picks a block and it fits the direction and the page budget. | Local, needs a preview |
 | 2 Spec | `grill-with-docs`, ADRs, `backend-reviewer`, `tech-lead`, PRD, issues | Matt Pocock skills listed in `scripts/matt-skills.json`. `gh` for issues. | After identity |
@@ -212,23 +213,15 @@ Sculta replaces headless Blender for agent-built solids. Blender stays available
 
 The rows above that say "planned" or "when the founder is the marketing owner" are decisions. The skills do not exist yet. Build them in this order, one at a time, without rewriting phases that already work:
 
-1. `mmdup-adopt` — the entry phase for a product that already has code. See below.
-2. Point `/mmdup-doctor` and the security gate at this file, and add the Nuclei command to `security-auditor`.
-3. `mmdup-gate-legal` and a `docs/legal/` template.
-4. Accessibility inside the quality gate (`@axe-core/playwright`).
-5. Landing and first content inside `mmdup-marketing`, only when the founder is the marketing owner.
-6. `mmdup-3d`, off by default.
+1. Point `/mmdup-doctor` and the security gate at this file, and add the Nuclei command to `security-auditor`.
+2. `mmdup-gate-legal` and a `docs/legal/` template.
+3. Accessibility inside the quality gate (`@axe-core/playwright`).
+4. Landing and first content inside `mmdup-marketing`, only when the founder is the marketing owner.
+5. `mmdup-3d`, off by default.
 
 ## Phase — Adopt (a product that already has code)
 
-This is its own phase, run once, before the lifecycle phases are treated as blank. Command: `/mmdup-adopt`. It does not replace discovery, identity, spec, or build. It decides where this repo enters them.
-
-1. One subagent reads the repo and writes an inventory: what the product is, which screens and rules exist, which of `docs/product.md`, `docs/brand.md`, `docs/stack.md`, `docs/engineering.md` are missing or thin. It does not judge taste and it does not edit code.
-2. Draft the missing docs from that evidence. Ask the human, one question at a time, only what the files and the code cannot answer.
-3. Show the current screens. The human chooses: keep this look, or redesign (identity runs, including a new prototype).
-4. The human chooses the codebase: continue on it, or rebuild. A rebuild still captures `docs/legacy-notes.md` first (rules, prompts, schemas, abandoned attempts). Nothing is deleted until the human says the digest is enough. Then build starts from the walking skeleton like a new codebase.
-5. Propose which lifecycle checkpoints are already earned, with evidence. The human ticks. An agent never ticks.
-6. `/mmdup-next` runs the first open phase. Questions the code already answered are not asked again.
+Command: `/mmdup-adopt`. Skill: `skills/mmdup-adopt/`. Run once after setup when the repo already has product code. It does not replace discovery, identity, spec, or build — it decides where this repo enters them: inventory → draft missing docs → look choice → continue vs rebuild → propose earned checkpoints (human ticks) → `/mmdup-next`.
 
 ## Component shelf
 

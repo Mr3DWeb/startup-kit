@@ -37,6 +37,7 @@ A Claude Code web session can start with `/mmdup-web`, which also sets the sessi
 | # | Phase | Command | Output | Agents used |
 |---|---|---|---|---|
 | – | Setup (once) | `/mmdup-setup` | Project files; digest of old code if any | Explore |
+| – | Adopt (existing code) | `/mmdup-adopt` | Inventory, drafted docs, look/codebase choices, proposed checkpoints | Explore |
 | 0 | Discovery | `/mmdup-discovery` | `docs/product.md`; go / no-go decision on the idea | pricing-analyst, product-manager |
 | 1 | Identity | `/mmdup-identity` | `docs/brand.md`; prototype screens approved in the browser | product-manager, copywriter, ux-reviewer, motion-specialist |
 | 2 | Spec | `/mmdup-spec` | `CONTEXT.md`, ADRs, PRD, labelled issues | backend-reviewer, tech-lead (+ Matt Pocock skills) |
@@ -59,7 +60,8 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 
 | Command | What it does |
 |---|---|
-| `/mmdup-setup` | Creates `STATUS.md` and `docs/` from templates, asks about name, market, stack, people and legacy code. If old code exists, one subagent reads it once and writes `docs/legacy-notes.md`. |
+| `/mmdup-setup` | Creates `STATUS.md` and `docs/` from templates, asks about name, market, stack, people and legacy code. If old code exists, stops and points at `/mmdup-adopt`. |
+| `/mmdup-adopt` | Entry for a repo that already has product code: inventory, draft missing docs, look + continue/rebuild choices, propose earned checkpoints. Human ticks. |
 | `/mmdup-next` | Reads `STATUS.md` and says which phase the project is in, what blocks the checkpoint, and what to run next. Use it whenever you are unsure. |
 | `/mmdup-web` | Prepares a Claude Code cloud session: checks branch, mmdup files, tools and missing environment variables, installs dependencies if code will run, then reports project state. |
 | `/mmdup-health` | Codebase health check against `docs/engineering.md`: boundaries, duplication, dead code, hotspots, test gaps. Writes a report and opens refactoring issues. After each milestone and monthly. |
@@ -71,6 +73,7 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 
 | Command | What it does |
 |---|---|
+| `/mmdup-adopt` | For a product that already has code: inventory, draft missing docs, choose keep/redesign look and continue/rebuild, propose earned checkpoints. Human ticks. Then `/mmdup-next`. |
 | `/mmdup-discovery` | Interviews the founder one question at a time, rejects vague answers, cuts MVP scope, checks unit economics, has the product manager attack the idea, and ends with go / go with changes / parked. |
 | `/mmdup-identity` | Brand personality, optional name check, three distinct visual directions, a throwaway `/design-lab` route to judge real screens in the browser, then tokens, voice and copy. No design tool needed. |
 | `/mmdup-spec` | Settles open stack decisions as ADRs, runs Matt Pocock's grilling, reviews the data model, writes the PRD, splits it into vertical-slice issues labelled `ready-for-agent` / `ready-for-human` and `needs-eyes`. |
@@ -146,7 +149,7 @@ mmdup depends on one external skill set and can use several tools. The canonical
 - **Performance gate:** Lighthouse CI on key screens (authoritative). Bundle analyzer / build stats; k6 on the core endpoint. Field `web-vitals` after launch.
 - **SEO gate:** SEOmator (fails the gate). Optional squirrelscan local audit for agent-experience misses (report-only; not `squirrel ci`). Server HTML still checked with `curl`.
 - **Token and context:** Graphify (codebase map, set up on the first source files during build, refreshed by git hooks), Ponytail (less duplicate code), ccusage (measure), rtk (shorter shell output). Skills stay out of context until their command is run (`disable-model-invocation`).
-- **A visual map of this pipeline,** in Persian: `catalog/map.html`.
+- **Human guide (Persian PDF):** `catalog/mmdup-guide.pdf`.
 - **Security:** gitleaks, Semgrep, Nuclei / OWASP ZAP baseline against your own staging only.
 - **Search data:** a Search Console connection after launch; paid keyword APIs are optional.
 - **Project management:** GitHub Issues with labels and milestones. No extra tool.

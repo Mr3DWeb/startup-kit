@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>راهنمای mmdup</title>
+  <style>
+    @font-face {
+      font-family: "Dastkhat";
+      src: url("./fonts/DastkhatFaNum-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Dastkhat";
+      src: url("./fonts/DastkhatFaNum-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Dastkhat";
+      src: url("./fonts/DastkhatFaNum-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Dastkhat";
+      src: url("./fonts/DastkhatFaNum-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --paper: #eef3ef;
+      --paper-deep: #e2ebe4;
+      --ink: #15201c;
+      --muted: #3f524a;
+      --soft: #5c7168;
+      --thread: #0a5f5a;
+      --thread-soft: #d4ebe7;
+      --panel: #f8fbf9;
+      --human: #8b3d14;
+      --line: #c5d2cb;
+      --planned: #6e675c;
+      --accent-warm: #c45c26;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    html, body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Dastkhat, Tahoma, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.75;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 16mm 18mm 18mm;
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(10, 95, 90, 0.12) 1px, transparent 0) 0 0 / 18px 18px,
+        linear-gradient(165deg, #f4f8f5 0%, var(--paper) 42%, var(--paper-deep) 100%);
+    }
+    .page:last-child { page-break-after: auto; }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      inset: 8mm;
+      border: 1px solid rgba(10, 95, 90, 0.14);
+      pointer-events: none;
+    }
+
+    .folio {
+      position: absolute;
+      bottom: 10mm;
+      left: 18mm;
+      right: 18mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: var(--soft);
+      z-index: 2;
+      font-family: Dastkhat, sans-serif;
+    }
+    .folio .brand { color: var(--thread); }
+
+    /* —— Cover —— */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 28mm;
+      padding-bottom: 22mm;
+      background:
+        radial-gradient(ellipse 80% 50% at 80% 0%, rgba(10, 95, 90, 0.14), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 10% 90%, rgba(196, 92, 38, 0.08), transparent 50%),
+        linear-gradient(165deg, #f7faf8 0%, var(--paper) 50%, #dfeae3 100%);
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8mm;
+      background: linear-gradient(90deg, var(--thread), #1a8a82 55%, var(--accent-warm));
+    }
+    .cover-kicker {
+      font-family: Dastkhat, sans-serif;
+      font-size: 16pt;
+      color: var(--thread);
+      letter-spacing: 0.02em;
+    }
+    .cover h1 {
+      font-family: Dastkhat, sans-serif;
+      font-size: 48pt;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 8mm 0 4mm;
+      color: var(--ink);
+    }
+    .cover .sub {
+      font-family: Dastkhat, sans-serif;
+      font-size: 18pt;
+      color: var(--muted);
+      max-width: 28em;
+      line-height: 1.7;
+    }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm;
+      margin-top: 14mm;
+    }
+    .cover-meta div {
+      background: var(--panel);
+      padding: 4mm 4.5mm;
+      border-inline-start: 3px solid var(--thread);
+    }
+    .cover-meta b {
+      display: block;
+      font-family: Dastkhat, sans-serif;
+      font-size: 20pt;
+      color: var(--thread);
+      line-height: 1.2;
+    }
+    .cover-meta span {
+      font-size: 9pt;
+      color: var(--soft);
+    }
+    .cover-foot {
+      font-size: 9.5pt;
+      color: var(--soft);
+      border-top: 1px solid var(--line);
+      padding-top: 5mm;
+      display: flex;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    /* —— Type —— */
+    h2 {
+      font-family: Dastkhat, sans-serif;
+      font-size: 24pt;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0 0 3mm;
+    }
+    h3 {
+      font-family: Dastkhat, sans-serif;
+      font-size: 14pt;
+      font-weight: 400;
+      color: var(--thread);
+      margin: 5mm 0 2mm;
+    }
+    h4 {
+      font-family: Dastkhat, sans-serif;
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 3.5mm 0 1.5mm;
+    }
+    p { margin: 0 0 2.5mm; color: var(--ink); }
+    .lead {
+      font-size: 11pt;
+      color: var(--muted);
+      max-width: 40em;
+      margin-bottom: 5mm;
+    }
+    .hand {
+      font-family: Dastkhat, sans-serif;
+      font-size: 12.5pt;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    code, .ltr {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 8.8pt;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    strong { font-weight: 600; }
+
+    .rule {
+      height: 1px;
+      background: var(--line);
+      margin: 4mm 0 5mm;
+      border: 0;
+    }
+
+    .principle {
+      background: var(--panel);
+      border-inline-start: 4px solid var(--thread);
+      padding: 3.5mm 4.5mm;
+      margin: 3mm 0 5mm;
+    }
+    .principle p { margin: 0; }
+    .principle + .principle { margin-top: 2.5mm; }
+
+    .callout {
+      background: rgba(196, 92, 38, 0.07);
+      border-inline-start: 4px solid var(--accent-warm);
+      padding: 3.5mm 4.5mm;
+      margin: 4mm 0;
+    }
+    .callout .label {
+      font-family: Dastkhat, sans-serif;
+      color: var(--human);
+      font-size: 11pt;
+      margin-bottom: 1mm;
+    }
+
+    /* —— TOC —— */
+    .toc { list-style: none; margin-top: 4mm; }
+    .toc li {
+      display: flex;
+      align-items: baseline;
+      gap: 2mm;
+      padding: 2.2mm 0;
+      border-bottom: 1px dotted var(--line);
+    }
+    .toc .n {
+      font-family: Dastkhat, sans-serif;
+      color: var(--thread);
+      font-size: 13pt;
+      min-width: 1.4em;
+    }
+    .toc .t { flex: 1; font-family: Dastkhat, sans-serif; font-size: 13pt; }
+    .toc .p { color: var(--soft); font-size: 9pt; }
+
+    /* —— Cards / scenarios —— */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5mm;
+      margin: 3mm 0;
+    }
+    .card {
+      background: var(--panel);
+      padding: 3.5mm 4mm;
+      box-shadow: 0 1px 0 rgba(21, 32, 28, 0.04);
+    }
+    .card.accent {
+      border-top: 3px solid var(--thread);
+    }
+    .card.warm {
+      border-top: 3px solid var(--accent-warm);
+    }
+    .card.planned {
+      border-top: 3px solid var(--planned);
+      opacity: 0.95;
+    }
+    .card h4 {
+      font-family: Dastkhat, sans-serif;
+      font-size: 12.5pt;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 0 0 1.5mm;
+    }
+    .card p { margin: 0; font-size: 9.5pt; color: var(--muted); }
+    .card .cmd {
+      margin-top: 2mm;
+      font-size: 9pt;
+      color: var(--thread);
+      font-weight: 500;
+    }
+
+    /* —— Tables —— */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2.5mm 0 4mm;
+      background: var(--panel);
+      font-size: 9.2pt;
+    }
+    th, td {
+      text-align: right;
+      padding: 2.2mm 2.8mm;
+      vertical-align: top;
+      border-bottom: 1px solid #e1ebe6;
+    }
+    th {
+      font-weight: 600;
+      font-size: 8.5pt;
+      color: var(--soft);
+      background: rgba(10, 95, 90, 0.06);
+    }
+    td:first-child { white-space: nowrap; font-weight: 500; }
+    tr.later td:first-child { color: var(--planned); }
+    .tiny { font-size: 8.5pt; color: var(--muted); }
+
+    .phase-rail { margin: 3mm 0 2mm; }
+    .phase-row {
+      display: grid;
+      grid-template-columns: 12mm 1fr;
+      gap: 3mm;
+      padding: 2.5mm 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .phase-row .num {
+      font-family: Dastkhat, sans-serif;
+      font-size: 18pt;
+      color: var(--thread);
+      line-height: 1.1;
+    }
+    .phase-row .title {
+      font-family: Dastkhat, sans-serif;
+      font-size: 13pt;
+      line-height: 1.2;
+    }
+    .phase-row .one {
+      font-size: 9pt;
+      color: var(--muted);
+      margin-top: 0.5mm;
+    }
+    .phase-row .meta {
+      font-size: 8.3pt;
+      color: var(--soft);
+      margin-top: 1mm;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 2mm; margin: 2mm 0 4mm; }
+    .chip {
+      font-size: 8.5pt;
+      padding: 1mm 2.5mm;
+      background: var(--thread-soft);
+      color: #084742;
+      border-radius: 999px;
+    }
+    .chip.human {
+      background: transparent;
+      color: var(--human);
+      box-shadow: inset 0 0 0 1px #e2b79a;
+    }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      margin: 2mm 0 4mm;
+    }
+    .steps li {
+      position: relative;
+      padding: 2.5mm 0 2.5mm 0;
+      padding-inline-start: 11mm;
+      border-bottom: 1px solid var(--line);
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      inset-inline-start: 0;
+      top: 2.8mm;
+      width: 7mm;
+      height: 7mm;
+      border-radius: 50%;
+      background: var(--thread);
+      color: #fff;
+      font-size: 8.5pt;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 7mm;
+      text-align: center;
+    }
+    .steps strong { color: var(--ink); }
+    .steps .cmd { color: var(--thread); font-weight: 500; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+
+    .footer-note {
+      margin-top: 5mm;
+      font-size: 8.5pt;
+      color: var(--soft);
+    }
+
+    .section-tag {
+      font-family: Dastkhat, sans-serif;
+      font-size: 11pt;
+      color: var(--thread);
+      margin-bottom: 1mm;
+    }
+
+    ul.clean {
+      margin: 1mm 0 3mm;
+      padding-inline-start: 4.5mm;
+    }
+    ul.clean li { margin-bottom: 1mm; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== COVER ===================== -->
+  <section class="page cover">
+    <div>
+      <img src="./mmdup-logo.jpg" alt="mmdup" style="width:42mm;height:auto;display:block;margin-bottom:6mm;border-radius:2mm;">
+      <div class="cover-kicker">نسخه ۰.۴.۹ · زمستان ۱۴۰۴</div>
+      <h1>راهنمای کامل<br>mmdup</h1>
+      <p class="sub">یک مسیر ثابت برای بردن هر استارتاپ از ایده تا محصولِ در حال کار — با دستورها، ایجنت‌ها، و وضعیت داخل فایل.</p>
+      <div class="cover-meta">
+        <div><b>۱۹</b><span>اسکیل نوشته‌شده</span></div>
+        <div><b>۱۵</b><span>ایجنت متخصص</span></div>
+        <div><b>۸</b><span>فاز خط تولید</span></div>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span>برای بنیان‌گذار · نه برای ایجنت</span>
+      <span dir="ltr">catalog/mmdup-guide.pdf</span>
+    </div>
+  </section>
+
+  <!-- ===================== TOC ===================== -->
+  <section class="page">
+    <div class="section-tag">فهرست</div>
+    <h2>از کجا شروع کنی</h2>
+    <p class="hand">این یک فایل PDF آفلاین است — همین‌جا همه چیز به‌روز است.</p>
+    <hr class="rule">
+    <ol class="toc">
+      <li><span class="n">۱</span><span class="t">mmdup چیست و چطور فکر می‌کند</span></li>
+      <li><span class="n">۲</span><span class="t">نصب، آپدیت، و محل اجرا</span></li>
+      <li><span class="n">۳</span><span class="t">سناریوها: پروژه جدید، نیمه‌کاره، گم‌شده</span></li>
+      <li><span class="n">۴</span><span class="t">نقشهٔ خط تولید</span></li>
+      <li><span class="n">۵</span><span class="t">فازها، یکی‌یکی</span></li>
+      <li><span class="n">۶</span><span class="t">دستورهای کمکی</span></li>
+      <li><span class="n">۷</span><span class="t">تیم ایجنت‌ها</span></li>
+      <li><span class="n">۸</span><span class="t">Brief — خلاصهٔ انسانی محصول</span></li>
+      <li><span class="n">۹</span><span class="t">چی را چک کنیم، چی را صدا بزنیم</span></li>
+      <li><span class="n">۱۰</span><span class="t">فایل‌های هر پروژه و قواعد ثابت</span></li>
+      <li><span class="n">۱۱</span><span class="t">ابزارها و چیزهایی که هنوز نیامده</span></li>
+    </ol>
+    <div class="callout" style="margin-top:10mm">
+      <div class="label">قانون طلایی</div>
+      <p>اگر نمی‌دانی کجایی، فقط <span class="ltr">/mmdup-next</span> را بزن. از روی <span class="ltr">STATUS.md</span> می‌گوید نوبت کدام فاز است — بدون باز کردن بقیهٔ اسکیل‌ها.</p>
+    </div>
+    <div class="folio"><span class="brand">mmdup</span><span>فهرست</span></div>
+  </section>
+
+  <!-- ===================== 1 PRINCIPLES ===================== -->
+  <section class="page">
+    <div class="section-tag">۱</div>
+    <h2>چیست و چطور فکر می‌کند</h2>
+    <p class="lead">mmdup مجموعهٔ ثابتی از دستورها و ایجنت‌هاست. چیزی که بین دو محصول فرق می‌کند فقط محتوای چند فایل داخل ریپوی هر کدام است. دیگر لازم نیست برای تست امنیت یا سئو هر بار متن بنویسی؛ یک دستور می‌زنی.</p>
+
+    <div class="principle">
+      <p><strong>وضعیت در فایل است، نه در چت.</strong> هر فاز همان فایل‌ها را می‌خواند و می‌نویسد. برای همین هر فاز را می‌شود در یک سشن تازه، روی وب یا روی سیستم خودت، ادامه داد. این مهم‌ترین عامل کم شدن مصرف توکن هم هست.</p>
+    </div>
+    <div class="principle">
+      <p><strong>هر فاز یک چک‌پوینت دارد و فقط تو تیک می‌زنی.</strong> سیستم آخر هر فاز می‌ایستد. گیت‌ها و بازبین‌ها گزارش می‌دهند؛ اصلاح نمی‌کنند. اصلاح می‌رود به ایشو و فاز ساخت.</p>
+    </div>
+    <div class="principle">
+      <p><strong>فقط <span class="ltr">builder</span> کد محصول را می‌نویسد.</strong> بقیه یافته برمی‌گردانند. کسی که می‌سازد، تأیید نمی‌کند.</p>
+    </div>
+    <div class="principle">
+      <p><strong>یک اسکیل، یک لحظه.</strong> متن اسکیل‌ها خودبه‌خود وارد کانتکست نمی‌شود. تا <span class="ltr">/mmdup-build</span> را نزنی، فاز ساخت خوانده نمی‌شود. آن فاز فقط نقش‌های خودش را صدا می‌زند.</p>
+    </div>
+
+    <h3>روی چه میزبانی کار می‌کند؟</h3>
+    <p>همان اسکیل‌ها در Claude Code، Cursor، Codex، Copilot و هر ابزاری که Agent Skills را می‌خواند لود می‌شوند. سینک هم به <span class="ltr">.claude/</span> و هم به <span class="ltr">.agents/</span> کپی می‌کند (کپی، نه symlink — ویندوز دوست).</p>
+
+    <div class="folio"><span class="brand">mmdup</span><span>اصول</span></div>
+  </section>
+
+  <!-- ===================== 2 INSTALL ===================== -->
+  <section class="page">
+    <div class="section-tag">۲</div>
+    <h2>نصب، آپدیت، محل اجرا</h2>
+
+    <h3>نصب داخل یک پروژه</h3>
+    <p>از ریشهٔ همان پروژه:</p>
+    <p class="ltr" style="background:var(--panel);padding:3mm 4mm;margin:2mm 0 3mm;display:block">npx --yes github:Mr3DWeb/startup-kit</p>
+    <p class="tiny">یا اگر کلون محلی داری: <span class="ltr">node path/to/startup-kit/scripts/sync.mjs .</span></p>
+    <p>این کار اسکیل‌ها و ایجنت‌ها را کپی می‌کند، اسکیل‌های Matt Pocock لازم را می‌آورد، و <span class="ltr">mmdup.json</span> می‌نویسد. دستورالعمل محصول در <span class="ltr">AGENTS.md</span> است؛ <span class="ltr">CLAUDE.md</span> فقط <span class="ltr">@AGENTS.md</span> است. این‌ها را کامیت کن.</p>
+
+    <h3>آپدیت</h3>
+    <p>روی ماشین محلی: <span class="ltr">/mmdup-update</span> — خود mmdup، اسکیل‌های Matt، ابزارهای نصب‌شده، و بعد دوباره سینک به پروژه.</p>
+
+    <h3>کدام کار کجا</h3>
+    <table>
+      <thead><tr><th>کار</th><th>محل مناسب</th></tr></thead>
+      <tbody>
+        <tr><td>کشف، مشخصات، بازار، ریویوی هفتگی</td><td>هر میزبان با ریپوی چک‌اوت‌شده (وب یا محلی)</td></tr>
+        <tr><td>هویت، ساخت، گیت‌ها، لانچ</td><td>محلی — مرورگر و ابزارهای پروژه لازم است</td></tr>
+        <tr><td>نشست ابری Claude Code</td><td>اول <span class="ltr">/mmdup-web</span>؛ کار روی برنچ + PR می‌آید؛ قبل از ادامهٔ محلی squash-merge و pull</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="label">یادآوری</div>
+      <p>چت معمولی بدون دسترسی به ریپو و ابزار برای فازهای کد مناسب نیست. فازها به فایل‌ها و دستورهای واقعی وابسته‌اند.</p>
+    </div>
+
+    <div class="folio"><span class="brand">mmdup</span><span>نصب</span></div>
+  </section>
+
+  <!-- ===================== 3 SCENARIOS ===================== -->
+  <section class="page">
+    <div class="section-tag">۳</div>
+    <h2>سناریوها</h2>
+    <p class="lead">به‌جای حفظ کردن کل خط تولید، بگو کجایی. جدول زیر همان جواب است.</p>
+
+    <div class="grid-2">
+      <div class="card accent">
+        <h4>پروژهٔ صفر کیلومتر</h4>
+        <p>ایده هست، ریپو خالی یا تازه است، هنوز <span class="ltr">STATUS.md</span> نداری.</p>
+        <p class="cmd">۱) سینک → ۲) /mmdup-setup → ۳) /mmdup-discovery</p>
+      </div>
+      <div class="card warm">
+        <h4>کد از قبل هست / نیمه‌کاره</h4>
+        <p>اپ شروع شده، سندها ناقص‌اند یا هیچ‌کدام نیستند. مثل محصول خالی کشف را شروع نکن.</p>
+        <p class="cmd">/mmdup-setup → /mmdup-adopt → /mmdup-next</p>
+      </div>
+      <div class="card accent">
+        <h4>نمی‌دانم کجای مسیرم</h4>
+        <p>سشن عوض شده، یا چند هفته گذشته. یک دستور کافی است.</p>
+        <p class="cmd">/mmdup-next</p>
+      </div>
+      <div class="card accent">
+        <h4>می‌خواهم خودم ببینم محصول کجاست</h4>
+        <p>نه لاگ مهندسی — خلاصهٔ انسانی: فاز، تصمیم‌ها، چی مانده، قدم بعدی.</p>
+        <p class="cmd">/mmdup-brief</p>
+      </div>
+      <div class="card accent">
+        <h4>ابزار روی ماشینم هست؟</h4>
+        <p>قبل از گیت‌ها یا وقتی چیزی «نصب نیست» می‌گوید.</p>
+        <p class="cmd">/mmdup-doctor</p>
+      </div>
+      <div class="card accent">
+        <h4>کد بزرگ شده، حس شلختگی</h4>
+        <p>بعد از هر مایلستون یا ماهانه: مرزها، تکرار، کد مرده، جای خالی تست.</p>
+        <p class="cmd">/mmdup-health</p>
+      </div>
+    </div>
+
+    <h3>مسیر پروژهٔ جدید — قدم‌به‌قدم</h3>
+    <ol class="steps">
+      <li><strong>سینک mmdup</strong> داخل ریشهٔ پروژه با <span class="cmd ltr">npx --yes github:Mr3DWeb/startup-kit</span></li>
+      <li><span class="cmd ltr">/mmdup-setup</span> — فایل‌ها، اسم، بازار، استک، افراد. اگر کد قدیمی باشد می‌پرسد.</li>
+      <li><span class="cmd ltr">/mmdup-discovery</span> — مصاحبهٔ یکی‌یکی تا go / پارک.</li>
+      <li>بعد از هر فاز: خودت چک‌پوینت را در <span class="ltr">STATUS.md</span> تیک بزن، یا بگو تیک بخورد.</li>
+      <li>هر وقت گیج شدی: <span class="cmd ltr">/mmdup-next</span> · برای دیدن تصویر کلی: <span class="cmd ltr">/mmdup-brief</span></li>
+    </ol>
+
+    <div class="folio"><span class="brand">mmdup</span><span>سناریوها</span></div>
+  </section>
+
+  <!-- ===================== 3b EXISTING CODE ===================== -->
+  <section class="page">
+    <div class="section-tag">۳ · ادامه</div>
+    <h2>وقتی کد از قبل هست</h2>
+    <p class="lead">فاز ورود رسمی: <span class="ltr">/mmdup-adopt</span>. مثل محصول خالی کشف را شروع نکن — اول موجودی، بعد تصمیم ظاهر و کدبیس.</p>
+
+    <div class="principle">
+      <p><strong>الان چه کار کنی:</strong> <span class="ltr">/mmdup-setup</span> را بزن. اگر گفتی کد وجود دارد، setup فایل‌های جاافتاده را می‌سازد و می‌ایستد. discovery را مثل ایدهٔ خام شروع نکن. بعد <span class="ltr">/mmdup-next</span> و با ایجنت روی سندهای موجود کار کن؛ اگر کد قرار است دور ریخته شود، یک‌بار digest به <span class="ltr">docs/legacy-notes.md</span> بگیر.</p>
+    </div>
+
+    <h3>پنج قدم adopt</h3>
+    <ol class="steps">
+      <li>یک ساب‌ایجنت ریپو را می‌خواند و موجودی می‌نویسد: محصول چیست، کدام صفحه و قاعده هست، کدام سندها لاغر یا غایب‌اند. سلیقه قضاوت نمی‌کند و کد را عوض نمی‌کند.</li>
+      <li>سندهای جاافتاده را از روی شواهد پیش‌نویس می‌کند. فقط چیزی را می‌پرسد که فایل و کد جوابش را نمی‌دهند — یکی‌یکی.</li>
+      <li>صفحه‌های فعلی را نشان می‌دهد. تو انتخاب می‌کنی: همین ظاهر بماند، یا هویت از نو (با پروتوتایپ).</li>
+      <li>تو انتخاب می‌کنی: روی همین کد ادامه، یا rebuild. قبل از هر حذف، digest در <span class="ltr">docs/legacy-notes.md</span>.</li>
+      <li>پیشنهاد می‌دهد کدام چک‌پوینت‌ها از قبل کسب شده‌اند — با شاهد. فقط تو تیک می‌زنی. بعد <span class="ltr">/mmdup-next</span> اولین فاز باز را می‌گوید.</li>
+    </ol>
+
+    <div class="callout">
+      <div class="label">خط قرمز</div>
+      <p>ایجنت هیچ‌وقت چک‌پوینت را از طرف خودش تیک نمی‌زند. اسکنر به سایت دیگران زده نمی‌شود. گیت‌ها اصلاح نمی‌کنند — فقط گزارش و ایشو.</p>
+    </div>
+
+    <div class="folio"><span class="brand">mmdup</span><span>کد موجود</span></div>
+  </section>
+
+  <!-- ===================== 4 PIPELINE MAP ===================== -->
+  <section class="page">
+    <div class="section-tag">۴</div>
+    <h2>نقشهٔ خط تولید</h2>
+    <p class="hand">راه‌اندازی → کشف ۰ → هویت ۱ → مشخصات ۲ → ساخت ۳ → چهار گیت ۴ → بازار ۵ → لانچ ۶ → اجرای هفتگی ۷</p>
+    <div class="chip-row">
+      <span class="chip">فاز ۵ می‌تواند وسط ساخت هم بیاید</span>
+      <span class="chip human">فقط انسان چک‌پوینت را تیک می‌زند</span>
+      <span class="chip">فقط builder کد می‌نویسد</span>
+    </div>
+
+    <div class="phase-rail">
+      <div class="phase-row">
+        <div class="num">–</div>
+        <div>
+          <div class="title">راه‌اندازی · <span class="ltr">/mmdup-setup</span></div>
+          <div class="one">یک‌بار. فایل‌های پروژه؛ اگر کد قدیمی باشد digest.</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">A</div>
+        <div>
+          <div class="title">ورود · <span class="ltr">/mmdup-adopt</span></div>
+          <div class="one">فقط وقتی کد محصول از قبل هست. موجودی، ظاهر، ادامه یا rebuild، چک‌پوینت‌های کسب‌شده.</div>
+          <div class="meta">خروجی: docs/adopt-inventory.md · تصمیم‌ها در STATUS</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۰</div>
+        <div>
+          <div class="title">کشف · <span class="ltr">/mmdup-discovery</span></div>
+          <div class="one">مصاحبه، اقتصاد واحد، حمله به ایده → go / پارک.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/product.md</span> · pricing-analyst، product-manager</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۱</div>
+        <div>
+          <div class="title">هویت · <span class="ltr">/mmdup-identity</span></div>
+          <div class="one">سه جهت، پروتوتایپ زنده در مرورگر، لحن. سئو این‌جا خاموش است.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/brand.md</span> + عکس‌ها · copywriter، ux-reviewer، motion-specialist، product-manager</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۲</div>
+        <div>
+          <div class="title">مشخصات · <span class="ltr">/mmdup-spec</span></div>
+          <div class="one">grill، ADR، مدل داده، PRD، ایشوهای عمودی با برچسب.</div>
+          <div class="meta">خروجی: CONTEXT، ADR، PRD، issues · backend-reviewer، tech-lead + Matt</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۳</div>
+        <div>
+          <div class="title">ساخت · <span class="ltr">/mmdup-build</span></div>
+          <div class="one">ارکستر بیلدرها در ورک‌تری موازی. خودش تست را دوباره اجرا می‌کند.</div>
+          <div class="meta">خروجی: کد و ایشوهای بسته · builder ×N، ux / motion / PM در صورت نیاز</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۴</div>
+        <div>
+          <div class="title">گیت‌ها · security / quality / performance / seo</div>
+          <div class="one">پیدا می‌کنند و ایشو باز می‌کنند. هیچ‌کدام را خودشان درست نمی‌کنند.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/audits/*</span> · رد = blocker یا high باز</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۵</div>
+        <div>
+          <div class="title">بازار · <span class="ltr">/mmdup-marketing</span></div>
+          <div class="one">جایگاه، قیمت، پیام، کلیدواژه، برنامهٔ لانچ. به تمام شدن کد وابسته نیست.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/marketing/</span></div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۶</div>
+        <div>
+          <div class="title">لانچ · <span class="ltr">/mmdup-launch</span></div>
+          <div class="one">چک‌لیست با شاهد. خودش دیپلوی نمی‌کند — تو دیپلوی می‌کنی.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/audits/launch-*.md</span></div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="num">۷</div>
+        <div>
+          <div class="title">اجرا · <span class="ltr">/mmdup-operate</span></div>
+          <div class="one">ریویوی هفتگی: عدد، بازخورد، هزینه. حداکثر سه تصمیم.</div>
+          <div class="meta">خروجی: <span class="ltr">docs/ops/review-*.md</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="folio"><span class="brand">mmdup</span><span>نقشه</span></div>
+  </section>
+
+  <!-- ===================== 5 PHASES DETAIL ===================== -->
+  <section class="page">
+    <div class="section-tag">۵</div>
+    <h2>فازها، کمی عمیق‌تر</h2>
+
+    <h3>۰ · کشف</h3>
+    <p>سؤال یکی‌یکی. جواب مبهم برمی‌گردد. هزینهٔ یک کاربر، برش MVP، حملهٔ product-manager به ایده. آخرش: برو، برو با تغییر، یا پارک. پارک یعنی فاز بعدی حق شروع ندارد.</p>
+
+    <h3>۱ · هویت</h3>
+    <p>شخصیت برند، سه جهت واقعاً متفاوت (نه فقط تغییر رنگ)، مسیر <span class="ltr">/design-lab</span> برای دیدن صفحهٔ واقعی، لحن و کپی. تو با چشم تأیید می‌کنی. فیگما لازم نیست. پروتوتایپ ایندکس نمی‌شود و سئو ندارد.</p>
+
+    <h3>۲ · مشخصات</h3>
+    <p>تصمیم‌های باز استک به ADR، grill مت پوکوک، نقد مدل داده، PRD، خرد کردن به ایشوهای عمودی با برچسب <span class="ltr">ready-for-agent</span> / <span class="ltr">ready-for-human</span> و در صورت حساسیت <span class="ltr">needs-eyes</span>.</p>
+
+    <h3>۳ · ساخت</h3>
+    <p>فقط builder کد می‌نویسد — TDD، یک ایشو یک برنچ/ورک‌تری. ارکستر تست را خودش دوباره می‌زند، دیف را می‌بیند، UI را در مرورگر چک می‌کند، و فقط روی <span class="ltr">needs-eyes</span> منتظر تو می‌ماند. Graphify از اولین فایل سورس، بعد با هر کامیت.</p>
+
+    <h3>۴ · چهار گیت</h3>
+    <table>
+      <thead><tr><th>گیت</th><th>چه می‌بیند</th><th>ابزار شاخص</th></tr></thead>
+      <tbody>
+        <tr><td>امنیت</td><td>سکرت، الگوی خطرناک، وابستگی بد، سطح حمله روی URL خودت</td><td>gitleaks، Semgrep، pnpm audit، Nuclei</td></tr>
+        <tr><td>کیفیت</td><td>تست، CI، استفادهٔ واقعی مثل کاربر تازه‌وارد</td><td>Vitest، Playwright، qa-tester</td></tr>
+        <tr><td>سرعت</td><td>عدد روی بیلد پروداکشن — نه <span class="ltr">dev</span></td><td>Lighthouse CI · بودجه: LCP ۲.۵s، INP ۲۰۰ms، CLS ۰.۱، JS ۲۰۰KB</td></tr>
+        <tr><td>سئو</td><td>صفحه‌های عمومی؛ لاگین و design-lab خارج‌اند</td><td>SEOmator (گیت)، squirrelscan اختیاری، curl</td></tr>
+      </tbody>
+    </table>
+    <p class="tiny">اصل: موقع ساخت رعایت می‌شود؛ گیت فقط جاافتاده را می‌گیرد. یافته بدون عدد یا <span class="ltr">file:line</span> نظر است، نه رد گیت.</p>
+
+    <div class="folio"><span class="brand">mmdup</span><span>فازها</span></div>
+  </section>
+
+  <!-- ===================== 5b more phases + utils ===================== -->
+  <section class="page">
+    <div class="section-tag">۵ · ادامه · ۶</div>
+    <h2>بازار تا اجرا · دستورهای کمکی</h2>
+
+    <h3>۵ · بازار</h3>
+    <p>بستهٔ handoff برای تیم مارکتینگ: جایگاه، قیمت، پیام، کلیدواژه، برنامهٔ لانچ، یک‌صفحه‌ای. اگر در People خودت مالک مارکتینگ باشی، بعداً لندینگ واقعی و سه محتوای اول هم داخل همین فاز می‌آید (هنوز کامل سیم نشده).</p>
+
+    <h3>۶ · لانچ</h3>
+    <p>env، مهاجرت، یک restore واقعی، آنالیتیکس حلقهٔ اصلی، دامنه، rate limit، مسیر برگشت، پیش‌نویس شرایط/حریم خصوصی اگر داده یا پرداخت باشد. qa-tester یک‌بار روی پروداکشن. دیپلوی با توست.</p>
+
+    <h3>۷ · اجرای هفتگی</h3>
+    <p>data-analyst و support-triage. بدون رویدادهای <span class="ltr">docs/ops/metrics.md</span> تحلیل حدس است و باید همین را بگوید. حداکثر سه تصمیم؛ بعد ایشو.</p>
+
+    <hr class="rule">
+
+    <h3>دستورهای کمکی</h3>
+    <table>
+      <thead><tr><th>دستور</th><th>چه می‌کند</th></tr></thead>
+      <tbody>
+        <tr><td class="ltr">/mmdup-setup</td><td>یک‌بار فایل‌های پروژه را می‌سازد</td></tr>
+        <tr><td class="ltr">/mmdup-next</td><td>از STATUS می‌گوید نوبت کدام فاز است</td></tr>
+        <tr><td class="ltr">/mmdup-brief</td><td>خلاصهٔ انسانی محصول را تازه می‌کند</td></tr>
+        <tr><td class="ltr">/mmdup-doctor</td><td>ابزارهای ماشین را چک می‌کند؛ نصب نمی‌کند</td></tr>
+        <tr><td class="ltr">/mmdup-health</td><td>سلامت کدبیس بعد از مایلستون</td></tr>
+        <tr><td class="ltr">/mmdup-web</td><td>نشست ابری را آماده و وضعیت را گزارش می‌کند</td></tr>
+        <tr><td class="ltr">/mmdup-update</td><td>mmdup + Matt + ابزارها؛ فقط محلی</td></tr>
+      </tbody>
+    </table>
+
+    <div class="folio"><span class="brand">mmdup</span><span>کمکی</span></div>
+  </section>
+
+  <!-- ===================== 7 AGENTS ===================== -->
+  <section class="page">
+    <div class="section-tag">۷</div>
+    <h2>تیم ایجنت‌ها</h2>
+    <p class="lead">فقط <span class="ltr">builder</span> کد می‌نویسد. بقیه یافته برمی‌گردانند. متخصص محصول‌محور (مثلاً قاضی کیفیت جواب AI) مال همان پروژه است — سینک آن را overwrite نمی‌کند.</p>
+
+    <table>
+      <thead><tr><th>ایجنت</th><th>نقش</th><th>کجا صدا زده می‌شود</th></tr></thead>
+      <tbody>
+        <tr><td class="ltr">product-manager</td><td>حمله به ایده؛ آیا صفحه‌ها همان حلقهٔ اصلی‌اند</td><td>کشف، هویت، ساخت</td></tr>
+        <tr><td class="ltr">pricing-analyst</td><td>هزینهٔ یک کاربر، مدل قیمت، طبقه</td><td>کشف، بازار</td></tr>
+        <tr><td class="ltr">copywriter</td><td>لحن، متن رابط، لندینگ — به زبان کاربر</td><td>هویت، بازار، لانچ</td></tr>
+        <tr><td class="ltr">ux-reviewer</td><td>کاربرد، جهت، موبایل، دسترس‌پذیری</td><td>هویت، ساخت</td></tr>
+        <tr><td class="ltr">motion-specialist</td><td>سیستم حرکت و بازبینی انیمیشن</td><td>هویت، ساخت</td></tr>
+        <tr><td class="ltr">backend-reviewer</td><td>مدل داده، API، هاست، بکاپ</td><td>مشخصات</td></tr>
+        <tr><td class="ltr">tech-lead</td><td>معماری اول؛ بعد ممیزی انحراف از قواعد</td><td>مشخصات، سلامت</td></tr>
+        <tr><td class="ltr">builder</td><td>یک ایشو با TDD در ورک‌تری خودش</td><td>ساخت</td></tr>
+        <tr><td class="ltr">security-auditor</td><td>ممیزی امنیت با شاهد</td><td>گیت امنیت</td></tr>
+        <tr><td class="ltr">qa-tester</td><td>مثل کاربر تازه‌وارد محصول را می‌شکند</td><td>گیت کیفیت، لانچ</td></tr>
+        <tr><td class="ltr">performance-auditor</td><td>عدد سرعت و علتش</td><td>گیت سرعت</td></tr>
+        <tr><td class="ltr">seo-auditor</td><td>کلیدواژه در بازار؛ ممیزی فنی در گیت</td><td>بازار، گیت سئو</td></tr>
+        <tr><td class="ltr">marketing-strategist</td><td>جایگاه، بخش، کانال، برنامهٔ لانچ</td><td>بازار</td></tr>
+        <tr><td class="ltr">data-analyst</td><td>قیف و جای ریزش</td><td>اجرای هفتگی</td></tr>
+        <tr><td class="ltr">support-triage</td><td>بازخورد را می‌شمارد و از باگ جدا می‌کند</td><td>اجرای هفتگی</td></tr>
+      </tbody>
+    </table>
+
+    <div class="folio"><span class="brand">mmdup</span><span>ایجنت‌ها</span></div>
+  </section>
+
+  <!-- ===================== 8 BRIEF ===================== -->
+  <section class="page">
+    <div class="section-tag">۸</div>
+    <h2>Brief — خلاصه برای خودت</h2>
+    <p class="lead">ایجنت‌ها انگلیسیِ داخل <span class="ltr">docs/</span> را می‌خوانند. Brief برای توست: کوتاه، انسانی، به زبانی که حرف می‌زنی.</p>
+
+    <h3>چطور صدا بزنی</h3>
+    <p><span class="ltr">/mmdup-brief</span> — در پایان هر فاز، یا هر وقت خواستی تصویر کلی را ببینی. از روی <span class="ltr">STATUS.md</span> و <span class="ltr">docs/</span> دوباره می‌نویسد؛ append نمی‌کند، پس کوتاه می‌ماند.</p>
+
+    <h3>چه چیزی می‌سازد</h3>
+    <div class="grid-2">
+      <div class="card accent">
+        <h4><span class="ltr">docs/brief/</span></h4>
+        <p>UI تعاملی: فاز، حجم، تصمیم‌ها، کارهای انسانیِ مانده، اسکرین، معماری ساده، روز/شب. نمونهٔ ظاهر تمپلیت در <span class="ltr">catalog/brief/</span> است.</p>
+      </div>
+      <div class="card accent">
+        <h4><span class="ltr">docs/founder-brief.md</span></h4>
+        <p>همان واقعیت‌ها در یک صفحهٔ مارک‌داون — برای خواندن سریع یا فرستادن به خودت.</p>
+      </div>
+    </div>
+
+    <h3>داخلش چیست</h3>
+    <ul class="clean">
+      <li>محصول در یک پاراگراف کوتاه که دوستت بتواند تکرار کند</li>
+      <li>تصمیم‌های اصلی و چرا (از ADR و STATUS)</li>
+      <li>شکل اپ در حداکثر سه لایهٔ ساده — نه لیست کتابخانه</li>
+      <li>کارهای مانده به‌صورت مسئلهٔ انسانی («کاربر هنوز نمی‌تواند سفارش را لغو کند»)</li>
+      <li>اسکرین واقعی وقتی فایلش باشد؛ وگرنه صادقانه خالی</li>
+      <li>یک قدم بعدی + همان یک دستور mmdup</li>
+    </ul>
+
+    <div class="callout">
+      <div class="label">فرق Brief با این راهنما</div>
+      <p>این PDF خودِ سیستم mmdup را توضیح می‌دهد. Brief وضعیت یک محصول خاص را نشان می‌دهد — نه خود خط تولید.</p>
+    </div>
+
+    <div class="folio"><span class="brand">mmdup</span><span>Brief</span></div>
+  </section>
+
+  <!-- ===================== 9 WHEN TO CALL ===================== -->
+  <section class="page">
+    <div class="section-tag">۹</div>
+    <h2>چی را چک کنیم، چی را صدا بزنیم</h2>
+    <p class="hand">یک جمله بگو، یک دستور بگیر.</p>
+
+    <table>
+      <thead><tr><th>وضعیت / سؤال تو</th><th>صدا بزن</th></tr></thead>
+      <tbody>
+        <tr><td>اولین بار است این ریپو mmdup می‌بیند</td><td class="ltr">npx …startup-kit · بعد /mmdup-setup</td></tr>
+        <tr><td>ایده دارم، هنوز محصول نیست</td><td class="ltr">/mmdup-discovery</td></tr>
+        <tr><td>go گرفته‌ام؛ هنوز قیافه نداریم</td><td class="ltr">/mmdup-identity</td></tr>
+        <tr><td>ظاهر تأیید شد؛ باید خرد شود به کار</td><td class="ltr">/mmdup-spec</td></tr>
+        <tr><td>ایشوهای ready-for-agent آماده‌اند</td><td class="ltr">/mmdup-build</td></tr>
+        <tr><td>فقط ایشو N را ببند</td><td class="ltr">/mmdup-build («issue N»)</td></tr>
+        <tr><td>قبل از لانچ: امنیت / کیفیت / سرعت / سئو</td><td class="ltr">/mmdup-gate-*</td></tr>
+        <tr><td>می‌خواهم بستهٔ مارکتینگ</td><td class="ltr">/mmdup-marketing</td></tr>
+        <tr><td>آماده‌ایم برود بالا؟</td><td class="ltr">/mmdup-launch</td></tr>
+        <tr><td>هفته‌ای یک‌بار بعد از لانچ</td><td class="ltr">/mmdup-operate</td></tr>
+        <tr><td>نمی‌دانم الان نوبت چیست</td><td class="ltr">/mmdup-next</td></tr>
+        <tr><td>می‌خواهم خودم ببینم کجاییم</td><td class="ltr">/mmdup-brief</td></tr>
+        <tr><td>ابزار فلانی نصب است؟</td><td class="ltr">/mmdup-doctor</td></tr>
+        <tr><td>کد دارد می‌ترکد از تکرار / مرز</td><td class="ltr">/mmdup-health</td></tr>
+        <tr><td>می‌خواهم روی کلود Claude کار کنم</td><td class="ltr">/mmdup-web</td></tr>
+        <tr><td>نسخهٔ mmdup کهنه است</td><td class="ltr">/mmdup-update</td></tr>
+        <tr><td>کد قدیمی هست، سند نیست</td><td>/mmdup-setup سپس /mmdup-adopt</td></tr>
+      </tbody>
+    </table>
+
+    <h3>کی ایجنت جدا صدا بزنیم؟</h3>
+    <p>معمولاً لازم نیست دستی صدا بزنی — فاز مربوطه خودش نقش‌هایش را می‌آورد. دستی وقتی معنی دارد که بخواهی همان چک‌لیست را بیرون از فاز بگیری؛ مثلاً یک بار دیگر <span class="ltr">ux-reviewer</span> روی یک صفحه، یا <span class="ltr">security-auditor</span> قبل از گیت رسمی. باز هم: یافته می‌آید، اصلاح نمی‌کند.</p>
+
+    <div class="folio"><span class="brand">mmdup</span><span>چه موقع</span></div>
+  </section>
+
+  <!-- ===================== 10 FILES ===================== -->
+  <section class="page">
+    <div class="section-tag">۱۰</div>
+    <h2>فایل‌های هر پروژه</h2>
+    <p class="lead">همهٔ فایل‌های پروژه به انگلیسی‌اند. کپی محصول به زبان محصول است. مکالمه به زبانی است که تو می‌نویسی.</p>
+
+    <table>
+      <thead><tr><th>فایل</th><th>چه چیزی نگه می‌دارد</th></tr></thead>
+      <tbody>
+        <tr><td class="ltr">STATUS.md</td><td>فاز فعلی، چک‌پوینت‌ها، تصمیم‌های باز، افراد، لاگ</td></tr>
+        <tr><td class="ltr">AGENTS.md</td><td>دستورالعمل محصول برای همهٔ میزبان‌ها</td></tr>
+        <tr><td class="ltr">CLAUDE.md</td><td>فقط <span class="ltr">@AGENTS.md</span></td></tr>
+        <tr><td class="ltr">docs/product.md</td><td>کاربر، مسئله، MVP، مدل درآمد، فرض‌های پرریسک</td></tr>
+        <tr><td class="ltr">docs/brand.md</td><td>شخصیت، لحن، توکن رنگ و تایپ، موشن</td></tr>
+        <tr><td class="ltr">docs/stack.md</td><td>بازار، استک، هاست، سرویس‌ها، تعداد بیلدر موازی</td></tr>
+        <tr><td class="ltr">docs/engineering.md</td><td>قواعد کد: پوشه، import، اعتبارسنجی، تست</td></tr>
+        <tr><td class="ltr">docs/legacy-notes.md</td><td>چیزی که از کد دورریختنی باید حفظ شود</td></tr>
+        <tr><td class="ltr">CONTEXT.md · docs/adr/</td><td>زبان دامنه و تصمیم‌ها (چیدمان Matt)</td></tr>
+        <tr><td class="ltr">docs/brief/</td><td>خلاصهٔ انسانی تعاملی</td></tr>
+        <tr><td class="ltr">docs/audits/ · marketing/ · ops/</td><td>گزارش گیت، بستهٔ بازار، ریویوی هفتگی</td></tr>
+      </tbody>
+    </table>
+
+    <h3>پیش‌فرض‌های پخته‌شده</h3>
+    <ul class="clean">
+      <li>Next.js App Router، TypeScript strict، Tailwind، PostgreSQL، pnpm، Vitest، Playwright</li>
+      <li>ایران اول، بین‌الملل ممکن: کاتالوگ پیام، CSS منطقی، UTC، پول به‌صورت واحد کوچک + ارز، تلفن E.164</li>
+      <li>ساختار: <span class="ltr">app/</span> نازک، <span class="ltr">features/</span> خودکفا، <span class="ltr">lib/</span> و <span class="ltr">ui/</span> مشترک</li>
+      <li>دو بیلدر موازی (قابل افزایش در stack)</li>
+      <li>شدت یافته: blocker / high / medium / low — گیت با blocker یا high باز رد می‌شود</li>
+    </ul>
+
+    <div class="folio"><span class="brand">mmdup</span><span>فایل‌ها</span></div>
+  </section>
+
+  <!-- ===================== 11 TOOLS + ROADMAP ===================== -->
+  <section class="page">
+    <div class="section-tag">۱۱</div>
+    <h2>ابزارها و چیزهایی که هنوز نیامده</h2>
+    <p class="lead">فهرست کامل و قوانین در <span class="ltr">catalog/tools.md</span> است. <span class="ltr">/mmdup-doctor</span> ماشین را با همان فهرست چک می‌کند. ابزار از چک‌لیست ایجنت جایگزین نمی‌شود و گیت را «درست» نمی‌کند.</p>
+
+    <div class="two-col">
+      <div>
+        <h4>همیشه در لوله</h4>
+        <ul class="clean">
+          <li>اسکیل‌های Matt (grill، PRD، issues، TDD، review)</li>
+          <li>Playwright MCP و Chrome DevTools MCP</li>
+          <li>Lighthouse CI برای سرعت</li>
+          <li>SEOmator برای سئو</li>
+          <li>gitleaks / Semgrep / Nuclei روی URL خودت</li>
+        </ul>
+      </div>
+      <div>
+        <h4>عمداً بیرون از پیش‌فرض</h4>
+        <ul class="clean">
+          <li>فیگما به‌عنوان مرحلهٔ اجباری</li>
+          <li>سوئیت پولی سئو</li>
+          <li>اسکن سایت دیگران / fuzz مزاحم</li>
+          <li>مولد مشاورهٔ حقوقی</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>هنوز ساخته نشده</h3>
+    <table>
+      <thead><tr><th>قطعه</th><th>قرار است چه کند</th></tr></thead>
+      <tbody>
+<tr class="later"><td class="ltr">mmdup-gate-legal</td><td>موجودی داده، پیش‌نویس حریم، رضایت کوکی (c15t)</td></tr>
+        <tr class="later"><td class="ltr">mmdup-3d</td><td>Sculta برای مدل جامد؛ پیش‌فرض خاموش</td></tr>
+      </tbody>
+    </table>
+
+    <h3>چطور خود سیستم را عوض کنی</h3>
+    <p>در سورس mmdup: رفتار فاز در <span class="ltr">skills/mmdup-*/SKILL.md</span>، چک‌لیست نقش در <span class="ltr">agents/*.md</span>، تمپلیت‌ها در setup، نسخه در <span class="ltr">plugin.json</span>. بالا ببر، دوباره سینک کن. وقتی ایجنت در پروژهٔ واقعی چیزی را از دست داد، همان یک خط را به چک‌لیستش اضافه کن — سیستم با استفاده واقعی ضخیم می‌شود، نه با بازنویسی کلی.</p>
+
+    <hr class="rule">
+    <p class="hand" style="font-size:14pt;color:var(--thread)">وضعیت در فایل است. تو تیک می‌زنی. builder می‌سازد. بقیه نگاه تازه می‌آورند.</p>
+    <p class="footer-note">نسخهٔ ۰.۴.۹ · جایگزین راهنمای قدیمی ریشه و صفحات پراکندهٔ کاتالوگ برای خواندن روزمره. جزئیات ابزار: <span class="ltr">catalog/tools.md</span>.</p>
+
+    <div class="folio"><span class="brand">mmdup</span><span>پایان</span></div>
+  </section>
+
+</body>
+</html>
