@@ -13,7 +13,7 @@ Read `STATUS.md`, `docs/product.md` (riskiest assumptions, what "working" means)
 ## 1. Collect (ask the human for what you cannot reach)
 
 - **Usage:** the numbers in `docs/ops/metrics.md` for this week and last week. Use connected analytics or database access if available; otherwise ask the human to paste them. Never estimate a number you were not given.
-- **Feedback:** support messages, reviews, comments from the marketing team, things users said. Raw text is better than a summary.
+- **Feedback:** support messages, reviews, social comments, things users said. Raw text is better than a summary.
 - **Reliability:** error reports, downtime, slow endpoints since the last review.
 - **Cost:** hosting, AI, SMS spend against the estimate in `docs/marketing/pricing.md`.
 - **Work:** issues closed and opened since the last review.
@@ -25,7 +25,7 @@ Read `STATUS.md`, `docs/product.md` (riskiest assumptions, what "working" means)
 
 ## 3. Decide (with the human)
 
-Present, in their language: the three facts that matter most this week, then at most three proposed actions, each tied to a number it should move. Typical actions: fix a drop-off, remove friction a group of users reported, cut a cost, test a riskiest assumption, hand a finding to the marketing team.
+Present, in their language: the three facts that matter most this week, then at most three proposed actions, each tied to a number it should move. Typical actions: fix a drop-off, remove friction a group of users reported, cut a cost, test a riskiest assumption, change a channel or message in the go-to-market playbook.
 
 - Create issues for accepted actions (bugs get reproduction steps; label as usual).
 - Update `docs/product.md` → Evidence with what real users did or said, dated. If evidence contradicts an assumption, change the doc.

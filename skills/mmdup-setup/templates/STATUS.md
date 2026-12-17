@@ -17,7 +17,7 @@ A box is ticked only on the human's explicit approval. Write the date next to it
 - [ ] 4b Gate: quality (tests + QA)
 - [ ] 4c Gate: performance
 - [ ] 4d Gate: SEO
-- [ ] 5 Go-to-market — handoff package in `docs/marketing/` approved
+- [ ] 5 Go-to-market — founder playbook in `docs/marketing/` approved
 - [ ] 6 Launch
 - [ ] 7 Operate — first weekly review done
 

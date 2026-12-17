@@ -21,7 +21,7 @@ Goal: after this runs, every other mmdup skill finds the same files in the same 
 - Existing code: yes or no? If yes, finish setup and stop. The next command is `/mmdup-adopt`, the entry phase. It inventories the repo, drafts missing docs, asks only what files and code cannot answer, and the human chooses: keep or redesign the look, and continue on this code or rebuild from a captured digest. Do not start discovery as if the product were blank.
 - Market: Iran only for now, international from day one, or Iran first and international later (the default)? → `docs/stack.md`.
 - Stack decisions already fixed (hosting, database, AI provider, languages)? → `docs/stack.md`. Leave the rest "undecided".
-- Who else works on this (partner, marketing team) and what do they own? → `STATUS.md` under "People".
+- Who else works on this (partner, collaborator) and what do they own? Marketing stays with the founder. → `STATUS.md` under "People".
 - How many builder agents may run in parallel? (default 2; more burns the usage limit faster) → `docs/stack.md`.
 
 ## 3. Legacy digest (only if the answer was "read once, then discard")

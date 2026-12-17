@@ -1,6 +1,6 @@
 ---
 name: support-triage
-description: Sorts raw user feedback (support messages, reviews, comments, notes from the marketing team) into counted themes, separates bugs from requests from confusion, and drafts issues. Used in the weekly operating review.
+description: Sorts raw user feedback (support messages, reviews, social comments, founder notes) into counted themes, separates bugs from requests from confusion, and drafts issues. Used in the weekly operating review.
 tools: Read, Grep, Glob
 ---
 

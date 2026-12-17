@@ -46,7 +46,7 @@ A Claude Code web session can start with `/mmdup-web`, which also sets the sessi
 | 4b | Gate: quality | `/mmdup-gate-quality` | `docs/audits/quality-*.md` + issues | qa-tester |
 | 4c | Gate: performance | `/mmdup-gate-performance` | `docs/audits/performance-*.md` + issues | performance-auditor |
 | 4d | Gate: SEO | `/mmdup-gate-seo` | `docs/audits/seo-*.md` + issues | seo-auditor |
-| 5 | Go-to-market | `/mmdup-marketing` | Handoff package in `docs/marketing/` | marketing-strategist, pricing-analyst, seo-auditor, copywriter |
+| 5 | Go-to-market | `/mmdup-marketing` | Founder playbook in `docs/marketing/` | marketing-strategist, pricing-analyst, seo-auditor, copywriter |
 | 6 | Launch | `/mmdup-launch` | `docs/audits/launch-*.md` | qa-tester, copywriter |
 | 7 | Operate (weekly) | `/mmdup-operate` | `docs/ops/review-*.md` + issues | data-analyst, support-triage |
 
@@ -68,6 +68,7 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 | `/mmdup-doctor` | Checks which supporting tools are installed, what each is for, and how to add missing ones. |
 | `/mmdup-update` | Updates the mmdup source, the Matt Pocock skills and installed tools, then re-syncs into the project. Local only. |
 | `/mmdup-brief` | Rewrites the human product brief UI (`docs/brief/`) and `docs/founder-brief.md` from `STATUS.md` + `docs/`. |
+| `/mmdup-landing` | Always-available public landing orchestrator: Brief → Copy → Direction → Build → Check, with approval between steps. |
 
 ### Phases
 
@@ -82,7 +83,7 @@ Every phase ends at a checkpoint in `STATUS.md`. Only the human ticks a checkpoi
 | `/mmdup-gate-quality` | Test suite and CI check, plus a hands-on QA pass in a real browser. |
 | `/mmdup-gate-performance` | Measures a production build against fixed budgets (LCP, INP, CLS, bundle size, server response) via Lighthouse CI. |
 | `/mmdup-gate-seo` | Audits public pages with SEOmator (gate) plus checklist; optional squirrelscan for agent-experience misses. |
-| `/mmdup-marketing` | Builds the package a marketing team needs to start: positioning, pricing, messaging, keywords, launch plan, one-page brief. |
+| `/mmdup-marketing` | Builds the founder's go-to-market playbook: positioning, pricing, messaging, keywords, launch plan, one-page brief. |
 | `/mmdup-launch` | Verifies production and product readiness item by item, with evidence. Does not deploy. |
 | `/mmdup-operate` | Weekly review: numbers, feedback, reliability, cost; at most three decisions; issues; updated evidence in `docs/product.md`. |
 
@@ -94,7 +95,7 @@ Only `builder` writes code. Everyone else returns findings.
 |---|---|---|---|
 | `product-manager` | Product manager | Discovery (idea review); identity and build checkpoint (experience review) | Verdict, weakest points with the cheapest test for each, cut list; whether the screens serve the core loop, scope leaks, events to track |
 | `pricing-analyst` | Finance / pricing | Discovery, go-to-market | Cost to serve a user, pricing model, tiers, break-even, what to test |
-| `copywriter` | UX writer / copywriter | Identity, go-to-market, launch | Brand voice, interface copy, landing and announcement copy; copy review |
+| `copywriter` | UX writer / copywriter | Identity, landing, go-to-market, launch | Brand voice, interface copy, full landing copy, announcement copy; copy review |
 | `ux-reviewer` | Product designer | Identity, build | Usability, states, token consistency, direction, mobile, accessibility findings |
 | `motion-specialist` | Motion / design engineer | Identity, build | Motion system; animation review with exact values |
 | `backend-reviewer` | Backend lead + DevOps | Spec | Data model, API, hosting, backups, CI findings; decisions the founder must make |
@@ -104,7 +105,7 @@ Only `builder` writes code. Everyone else returns findings.
 | `qa-tester` | QA | Quality gate, launch | Reproducible bugs from using the app in a browser; friction notes |
 | `performance-auditor` | Performance engineer | Performance gate | Measured numbers per screen, causes, fixes |
 | `seo-auditor` | SEO specialist | Go-to-market (keyword mode), SEO gate (audit mode) | Search-intent map and content gaps; technical SEO findings |
-| `marketing-strategist` | Head of marketing | Go-to-market | Positioning, segments, competitors, channel plan, launch plan, team brief |
+| `marketing-strategist` | Head of marketing | Go-to-market | Positioning, segments, competitors, channel plan, launch plan, founder brief |
 | `data-analyst` | Product analyst | Operate | Funnel, real-vs-noise changes, drop-off points, missing data |
 | `support-triage` | Support lead | Operate | Counted feedback themes, urgent items, draft issues, replies needed |
 
@@ -125,7 +126,7 @@ Product-specific specialists (for example an evaluator for the quality and cost 
 | `CONTEXT.md`, `docs/adr/`, `docs/agents/` | Domain language, decisions, tracker setup (Matt Pocock layout) |
 | `docs/design/` | Screenshots of approved screens |
 | `docs/audits/` | Gate and launch reports |
-| `docs/marketing/` | Go-to-market handoff package |
+| `docs/marketing/` | Founder go-to-market playbook |
 | `docs/ops/` | Metric definitions and weekly reviews |
 | `.claude/mmdup.json` / `.agents/mmdup.json` | Installed mmdup version and source path (`.claude` is canonical) |
 

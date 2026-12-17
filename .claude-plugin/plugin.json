@@ -1,6 +1,6 @@
 {
   "name": "mmdup",
-  "version": "0.4.9",
-  "description": "Phased startup pipeline for any coding agent: discovery, identity, spec, build, quality gates, go-to-market, launch, operate. Per-project state lives in STATUS.md and docs/.",
+  "version": "0.5.0",
+  "description": "Phased startup pipeline for any coding agent: discovery, identity, spec, build, quality gates, go-to-market, landing, launch, operate. Per-project state lives in STATUS.md and docs/.",
   "author": { "name": "Mr3DWeb" }
 }

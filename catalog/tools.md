@@ -38,6 +38,7 @@ Subagent files in `agents/` are role checklists. Claude Code loads them as agent
 | 4d SEO | Crawl, metadata, structured data, intent, answer-engine readiness | **SEOmator** fails the gate (local CLI). Optional **squirrelscan** report-only for agent-experience misses. `curl` + `seo-auditor` checklist still apply. Search Console after launch | Public pages only |
 | 4e Legal | Launch mentions terms and privacy in one line | Checklist below. c15t when anything non-essential is stored in the browser. | Before launch, whenever personal data, payments, or cookies exist |
 | 5 Go-to-market | Positioning, pricing, keywords, messaging, launch plan | `seo-auditor` keyword mode. Search Console or a paid keyword API if connected; volumes stay "unknown" otherwise. | Can run during build |
+| Landing (on demand) | Brief → Copy → Direction → Build → Check for the public landing | Real browser; Lighthouse / SEOmator on this route in Check; `copywriter` landing mode | Always available after `docs/product.md`; local |
 | 6 Launch | Evidence checklist, does not deploy | The four gates plus legal, a tested backup restore, first-party analytics events | Human deploys |
 | 7 Operate | Weekly numbers, feedback, at most three decisions | The events in `docs/ops/metrics.md`. Search Console. The host's logs or error tracker. | Weekly |
 | Health | After each milestone | knip, jscpd, `tech-lead` health mode | When code exists |
@@ -149,10 +150,11 @@ c15t does not write the policy and does not prove compliance. It only stores the
 
 ## Go-to-market, landing, and content
 
-The current phase writes a handoff package and stops. That fits a founder who has a marketing owner. When the People table says the founder is also the marketing owner, the same phase continues and produces the assets:
+The founder owns product and marketing. There is no separate marketing-team fork.
 
-- A real landing route using the approved tokens in `docs/brand.md`, copy from `copywriter`, and the first-screen test in the SEO checklist.
-- `docs/marketing/content/` with the first launch post, the first three product posts, and the in-app empty/error strings already reviewed.
+- `/mmdup-marketing` writes the founder playbook in `docs/marketing/` (positioning, pricing, messaging, keywords, launch plan, brief) and stops. It does not run campaigns and does not build the landing route.
+- `/mmdup-landing` (always available) turns brief + messaging into a real public landing: Brief → Copy → Direction → Build → Check. Uses approved tokens in `docs/brand.md`.
+- Optional later: `docs/marketing/content/` with the first launch post, the first three product posts, and reviewed in-app empty/error strings.
 - No invented testimonials, user counts, or guarantees.
 
 Social voice for the founder's personal accounts stays in his personal skills. This kit only writes words the product itself publishes.
@@ -211,13 +213,15 @@ Sculta replaces headless Blender for agent-built solids. Blender stays available
 
 ## Skills still to write
 
-The rows above that say "planned" or "when the founder is the marketing owner" are decisions. The skills do not exist yet. Build them in this order, one at a time, without rewriting phases that already work:
+The rows above that say "planned" are decisions. The skills do not exist yet. Build them in this order, one at a time, without rewriting phases that already work:
 
 1. Point `/mmdup-doctor` and the security gate at this file, and add the Nuclei command to `security-auditor`.
 2. `mmdup-gate-legal` and a `docs/legal/` template.
 3. Accessibility inside the quality gate (`@axe-core/playwright`).
-4. Landing and first content inside `mmdup-marketing`, only when the founder is the marketing owner.
+4. First launch content under `docs/marketing/content/` (thin follow-on after landing when needed).
 5. `mmdup-3d`, off by default.
+
+Done recently: `mmdup-landing` (always-available Brief → Copy → Direction → Build → Check).
 
 ## Phase — Adopt (a product that already has code)
 

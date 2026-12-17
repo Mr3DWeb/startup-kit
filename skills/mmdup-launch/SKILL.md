@@ -29,8 +29,8 @@ Go through the list. For each item write **verified** (say how you checked), **m
 - [ ] Terms and privacy pages exist if personal data or payments are involved. State plainly that these are drafts a lawyer should review; do not present them as legal advice.
 - [ ] A way for users to reach the team, and a named person who reads it.
 
-## Handoff
-- [ ] `docs/marketing/brief.md` is current and the marketing owner in `STATUS.md` has it.
+## Go-to-market ready
+- [ ] `docs/marketing/brief.md` is current (founder's one-page playbook).
 - [ ] The first 10 named people from `docs/product.md` and how each will be reached.
 - [ ] What will be measured in week one, and the number that would mean "keep going".
 
